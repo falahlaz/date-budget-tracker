@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { Field, Input, Textarea } from '@/components/ui/input';
+import { Segmented } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
 import { cn } from '@/lib/cn';
 import { CategoryPicker } from '@/features/categories/category-picker';
@@ -29,11 +30,17 @@ import { ReceiptScanPanel } from './receipt-scan-panel';
  * numeric keyboard), then the place. The place sits high because picking a known one
  * auto-fills category and payment method, which makes the rest of the form disappear --
  * that is the whole reason the field earns its position (goal G3, under 20 seconds).
+ *
+ * The same sheet records income (Pemasukan): money that comes back into the wallet from
+ * outside, like cashback or change handed back. One + button stays the one way in. Income
+ * has no category, payment method or receipt, so those fields drop away in that mode.
  */
 export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const week = useCurrentWeekReport();
   const createExpense = useCreateExpense();
 
+  const [mode, setMode] = useState<EntryMode>('SPEND');
+  const income = mode === 'INCOME';
   const [amountText, setAmountText] = useState('');
   const [merchant, setMerchant] = useState('');
   const [merchantQuery, setMerchantQuery] = useState('');
@@ -57,9 +64,11 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
     return () => window.clearTimeout(timer);
   }, [merchant]);
 
-  const suggestions = useMerchantSuggestions(merchantQuery);
+  // Income sources are not places; suggesting "Bakmi GM" for them would only be noise.
+  const suggestions = useMerchantSuggestions(income ? '' : merchantQuery);
 
   const reset = () => {
+    setMode('SPEND');
     setAmountText('');
     setMerchant('');
     setMerchantQuery('');
@@ -94,14 +103,14 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
    * data matters more than enforcement (PRD 4.4).
    */
   const overspendWarning = useMemo(() => {
-    if (!week.data || amount <= 0) return null;
+    if (income || !week.data || amount <= 0) return null;
     if (spentOn < week.data.startDate || spentOn > week.data.endDate) return null;
 
     const before = week.data.weekendBudget - week.data.weekendSpent;
     const after = before - amount;
 
     return after < 0 && before >= 0 ? Math.abs(after) : null;
-  }, [week.data, amount, spentOn]);
+  }, [income, week.data, amount, spentOn]);
 
   // OCR misreads happen, so scanned values are never saved until the user has looked at them.
   const canSave = amount >= 1 && !createExpense.isPending && pendingScan === null;
@@ -113,6 +122,21 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
     }
 
     try {
+      if (income) {
+        await createExpense.mutateAsync({
+          kind: 'INCOME',
+          occurredOn: spentOn,
+          amount,
+          merchant: merchant.trim() === '' ? null : merchant.trim(),
+          note: note.trim() === '' ? null : note.trim(),
+        });
+
+        toast.success(`+${formatRupiah(amount)} pemasukan dicatat`);
+        reset();
+        onClose();
+        return;
+      }
+
       await createExpense.mutateAsync({
         occurredOn: spentOn,
         amount,
@@ -134,7 +158,13 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
       reset();
       onClose();
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'Gagal menyimpan pengeluaran');
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : income
+            ? 'Gagal menyimpan pemasukan'
+            : 'Gagal menyimpan pengeluaran',
+      );
     }
   };
 
@@ -147,10 +177,23 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           onClose();
         }
       }}
-      title="Catat pengeluaran"
+      title={income ? 'Catat pemasukan' : 'Catat pengeluaran'}
     >
       <div className="flex flex-col gap-4">
-        <ReceiptScanPanel onScanned={applyScan} />
+        <div>
+          <Segmented
+            label="Jenis catatan"
+            value={mode}
+            options={ENTRY_MODES}
+            onChange={(next) => {
+              setMode(next);
+              setConfirmingOverspend(false);
+              setPendingScan(null);
+            }}
+          />
+        </div>
+
+        {income ? null : <ReceiptScanPanel onScanned={applyScan} />}
 
         {/*
           inputMode="numeric" hands entry to the keyboard the device already has: the OS
@@ -158,8 +201,15 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           worse than both -- on desktop it replaced a keyboard sitting right there, and on
           a phone it was one more layout to learn for no gain over the system one.
         */}
-        <div className="flex items-baseline gap-2 border-b-2 border-accent pb-3">
-          <span className="font-mono text-[13px] font-medium text-ink-3">Rp</span>
+        <div
+          className={cn(
+            'flex items-baseline gap-2 border-b-2 pb-3',
+            income ? 'border-pos' : 'border-accent',
+          )}
+        >
+          <span className="font-mono text-[13px] font-medium text-ink-3">
+            {income ? '+Rp' : 'Rp'}
+          </span>
           <Input
             autoFocus
             inputMode="numeric"
@@ -174,14 +224,14 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           />
         </div>
 
-        <Field label="Tempat" hint="opsional">
+        <Field label={income ? 'Dari mana' : 'Tempat'} hint="opsional">
           <Input
-            placeholder="Bakmi GM"
+            placeholder={income ? 'Cashback, kembalian' : 'Bakmi GM'}
             value={merchant}
             maxLength={120}
             onChange={(event) => setMerchant(event.target.value)}
           />
-          {suggestions.data && suggestions.data.items.length > 0 ? (
+          {!income && suggestions.data && suggestions.data.items.length > 0 ? (
             <div className="mt-2">
               <ChipRow>
                 {suggestions.data.items.map((suggestion) => (
@@ -206,7 +256,7 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           ) : null}
         </Field>
 
-        <CategoryPicker value={categoryId} onChange={setCategoryId} />
+        {income ? null : <CategoryPicker value={categoryId} onChange={setCategoryId} />}
 
         <Field label="Tanggal" required>
           <ChipRow>
@@ -229,25 +279,27 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           </ChipRow>
         </Field>
 
-        <Field label="Metode bayar" hint="opsional">
-          <ChipRow>
-            {PAYMENT_METHODS.map((method) => (
-              <Chip
-                key={method}
-                selected={paymentMethod === method}
-                onClick={() => setPaymentMethod(method)}
-              >
-                {PAYMENT_METHOD_LABELS[method]}
-              </Chip>
-            ))}
-          </ChipRow>
-        </Field>
+        {income ? null : (
+          <Field label="Metode bayar" hint="opsional">
+            <ChipRow>
+              {PAYMENT_METHODS.map((method) => (
+                <Chip
+                  key={method}
+                  selected={paymentMethod === method}
+                  onClick={() => setPaymentMethod(method)}
+                >
+                  {PAYMENT_METHOD_LABELS[method]}
+                </Chip>
+              ))}
+            </ChipRow>
+          </Field>
+        )}
 
         <Field label="Catatan" hint="opsional">
           <Textarea
             value={note}
             maxLength={500}
-            placeholder="makan malam"
+            placeholder={income ? 'sisa uang dibalikin' : 'makan malam'}
             onChange={(event) => setNote(event.target.value)}
           />
         </Field>
@@ -290,3 +342,10 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
     </Sheet>
   );
 }
+
+type EntryMode = 'SPEND' | 'INCOME';
+
+const ENTRY_MODES: ReadonlyArray<{ value: EntryMode; label: string }> = [
+  { value: 'SPEND', label: 'Pengeluaran' },
+  { value: 'INCOME', label: 'Pemasukan' },
+];

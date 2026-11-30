@@ -77,7 +77,9 @@ export type TransactionKind =
   | 'TRANSFER_IN'
   | 'TRANSFER_OUT'
   | 'LOAN_OUT'
-  | 'LOAN_IN';
+  | 'LOAN_IN'
+  /** Money coming into the date-budget wallet from outside (cashback, change handed back). */
+  | 'INCOME';
 export type Direction = 'IN' | 'OUT';
 
 /** Shown in the switcher for a date-budget wallet (PRD v2 10.2). */
@@ -159,7 +161,10 @@ export interface Transaction {
 export interface TransactionList {
   items: Transaction[];
   total: number;
+  /** Spending only: loans and income are left out. */
   sumAmount: number;
+  /** INCOME rows matching the same filters. */
+  incomeAmount: number;
 }
 
 export interface MerchantSuggestion {

@@ -57,7 +57,8 @@ export class MonthComputationService {
    * Loaded apart from the spending because they behave differently: a transfer has no
    * weekday or weekend character, it just makes the week it lands in poorer or richer.
    * Money lent out and paid back is the same thing with a person on the other end instead
-   * of a wallet, so it rides along here.
+   * of a wallet, so it rides along here -- and so does income, which is money coming in
+   * with nobody and nothing on the other end.
    */
   async loadTransferInputs(walletId: number, period: string): Promise<TransferInput[]> {
     const rows = await this.prisma.transaction.findMany({
@@ -69,6 +70,7 @@ export class MonthComputationService {
             TransactionKind.TRANSFER_OUT,
             TransactionKind.LOAN_OUT,
             TransactionKind.LOAN_IN,
+            TransactionKind.INCOME,
           ],
         },
         deletedAt: null,

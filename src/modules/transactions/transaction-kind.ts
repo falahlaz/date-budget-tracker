@@ -17,6 +17,7 @@ const DIRECTION_OF: Record<TransactionKind, Direction> = {
   [TransactionKind.TRANSFER_OUT]: Direction.OUT,
   [TransactionKind.LOAN_OUT]: Direction.OUT,
   [TransactionKind.LOAN_IN]: Direction.IN,
+  [TransactionKind.INCOME]: Direction.IN,
 };
 
 /** Transfers and loans are the only kinds at home in either wallet type. */
@@ -27,6 +28,8 @@ const KINDS_BY_WALLET: Record<WalletType, ReadonlySet<TransactionKind>> = {
     TransactionKind.TRANSFER_OUT,
     TransactionKind.LOAN_OUT,
     TransactionKind.LOAN_IN,
+    // Money from outside with no source wallet. Savings already has DEPOSIT for this.
+    TransactionKind.INCOME,
   ]),
   [WalletType.SAVINGS]: new Set([
     TransactionKind.DEPOSIT,
@@ -84,7 +87,7 @@ const OWN_ENDPOINT: Partial<Record<TransactionKind, string>> = {
 };
 
 /**
- * Only a SPEND is a plain row (PRD v2 8.13, 10.3).
+ * Only a SPEND and an INCOME are plain rows (PRD v2 8.13, 10.3).
  *
  * Every other kind carries side effects that only its own endpoint performs: a withdrawal
  * needs a category and a balance floor, a deposit may settle advances, a transfer is two

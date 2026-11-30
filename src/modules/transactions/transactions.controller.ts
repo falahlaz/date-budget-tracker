@@ -38,9 +38,14 @@ export class TransactionsController {
   async list(
     @CurrentUser('id') userId: number,
     @Query() query: QueryTransactionsDto,
-  ): Promise<{ items: TransactionResponse[]; total: number; sumAmount: number }> {
-    const { items, total, sumAmount } = await this.transactions.list(userId, query);
-    return { items: items.map(toTransactionResponse), total, sumAmount };
+  ): Promise<{
+    items: TransactionResponse[];
+    total: number;
+    sumAmount: number;
+    incomeAmount: number;
+  }> {
+    const { items, total, sumAmount, incomeAmount } = await this.transactions.list(userId, query);
+    return { items: items.map(toTransactionResponse), total, sumAmount, incomeAmount };
   }
 
   /**

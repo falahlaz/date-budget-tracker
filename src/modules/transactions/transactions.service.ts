@@ -71,6 +71,7 @@ export class TransactionsService {
     // ...and only a SPEND is a plain row this endpoint may write. See the comment on
     // assertCreatableHere: this is what keeps section 8.13 unbypassable.
     assertCreatableHere(kind);
+    this.assertNoCategoryOnIncome(kind, dto.categoryId ?? null);
 
     return this.prisma.$transaction(async (tx) => {
       const expense = await tx.transaction.create({
@@ -149,6 +150,7 @@ export class TransactionsService {
     if (dto.note !== undefined) data.note = dto.note;
 
     if (dto.categoryId !== undefined) {
+      this.assertNoCategoryOnIncome(existing.kind, dto.categoryId);
       await this.assertCategoryOwned(userId, dto.categoryId);
       data.category =
         dto.categoryId === null ? { disconnect: true } : { connect: { id: dto.categoryId } };
@@ -213,13 +215,18 @@ export class TransactionsService {
   async list(
     userId: number,
     query: QueryTransactionsDto,
-  ): Promise<{ items: TransactionWithRelations[]; total: number; sumAmount: number }> {
+  ): Promise<{
+    items: TransactionWithRelations[];
+    total: number;
+    sumAmount: number;
+    incomeAmount: number;
+  }> {
     const wallet = await this.wallets.resolve(userId, query.walletId);
     const where = this.buildWhere(wallet.id, query);
     const take = Math.min(query.limit ?? DEFAULT_TRANSACTION_LIMIT, MAX_TRANSACTION_LIMIT);
     const skip = query.offset ?? 0;
 
-    const [items, total, sum] = await Promise.all([
+    const [items, total, sum, income] = await Promise.all([
       this.prisma.transaction.findMany({
         where,
         include: {
@@ -237,16 +244,32 @@ export class TransactionsService {
       this.prisma.transaction.count({ where }),
       // Lending money out and getting it back is not spending, so neither side counts
       // towards the total the history header shows -- a repaid loan would otherwise read
-      // as twice its amount spent.
+      // as twice its amount spent. Income is not spending either; it gets its own sum.
       this.prisma.transaction.aggregate({
         where: {
-          AND: [where, { kind: { notIn: [TransactionKind.LOAN_OUT, TransactionKind.LOAN_IN] } }],
+          AND: [
+            where,
+            {
+              kind: {
+                notIn: [TransactionKind.LOAN_OUT, TransactionKind.LOAN_IN, TransactionKind.INCOME],
+              },
+            },
+          ],
         },
+        _sum: { amount: true },
+      }),
+      this.prisma.transaction.aggregate({
+        where: { AND: [where, { kind: TransactionKind.INCOME }] },
         _sum: { amount: true },
       }),
     ]);
 
-    return { items, total, sumAmount: sum._sum.amount ?? 0 };
+    return {
+      items,
+      total,
+      sumAmount: sum._sum.amount ?? 0,
+      incomeAmount: income._sum.amount ?? 0,
+    };
   }
 
   /**
@@ -262,8 +285,10 @@ export class TransactionsService {
     const key = normalizeMerchant(query.q);
     const wallet = await this.wallets.resolve(userId, query.walletId);
 
+    // SPEND only: where an income came from is not a place the user buys things.
     const where: Prisma.TransactionWhereInput = {
       walletId: wallet.id,
+      kind: TransactionKind.SPEND,
       deletedAt: null,
       merchantKey: key ? { contains: key } : { not: null },
     };
@@ -285,7 +310,12 @@ export class TransactionsService {
 
     // One extra query for the newest row per key; the spelling last typed wins (PRD 6.16).
     const recent = await this.prisma.transaction.findMany({
-      where: { walletId: wallet.id, deletedAt: null, merchantKey: { in: keys } },
+      where: {
+        walletId: wallet.id,
+        kind: TransactionKind.SPEND,
+        deletedAt: null,
+        merchantKey: { in: keys },
+      },
       orderBy: [{ occurredOn: 'desc' }, { id: 'desc' }],
       select: {
         merchantKey: true,
@@ -361,6 +391,18 @@ export class TransactionsService {
     }
 
     return value;
+  }
+
+  /**
+   * Categories are spending vocabulary. An income tagged "Makan" would read as food money
+   * in every place that shows a category, so it is refused rather than silently dropped.
+   */
+  private assertNoCategoryOnIncome(kind: TransactionKind, categoryId: number | null): void {
+    if (kind === TransactionKind.INCOME && categoryId !== null) {
+      throw AppException.validation('an INCOME transaction cannot have a category', [
+        { field: 'categoryId', constraint: 'income' },
+      ]);
+    }
   }
 
   private async assertCategoryOwned(userId: number, categoryId: number | null): Promise<void> {

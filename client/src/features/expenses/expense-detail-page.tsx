@@ -10,6 +10,7 @@ import { ErrorState, LoadingBlock } from '@/components/ui/feedback';
 import { Field, Input, Textarea } from '@/components/ui/input';
 import { SectionHead } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
+import { cn } from '@/lib/cn';
 import { CategoryPicker } from '@/features/categories/category-picker';
 import { useDeleteTransfer } from '@/features/wallets/hooks';
 import { ApiError } from '@/lib/api';
@@ -46,6 +47,7 @@ export function ExpenseDetailPage() {
   const transferGroupId = expense.transferGroupId;
   const isTransfer = transferGroupId !== null;
   const deleting = deleteExpense.isPending || deleteTransfer.isPending;
+  const isIncome = expense.kind === 'INCOME';
 
   const remove = async () => {
     try {
@@ -54,7 +56,7 @@ export function ExpenseDetailPage() {
         toast.success('Pindah uang dihapus');
       } else {
         await deleteExpense.mutateAsync(expense.id);
-        toast.success('Pengeluaran dihapus');
+        toast.success(isIncome ? 'Pemasukan dihapus' : 'Pengeluaran dihapus');
       }
       navigate('/expenses', { replace: true });
     } catch (error) {
@@ -80,15 +82,26 @@ export function ExpenseDetailPage() {
         <div className="label-micro mb-2 text-[10px] tracking-[0.14em]">
           {expense.dayType === 'WEEKEND' ? 'Weekend' : 'Hari kerja'} · Minggu ke-{expense.weekIndex}
         </div>
-        <p className="amount-display text-[32px] text-ink">{formatRupiah(expense.amount)}</p>
+        <p className={cn('amount-display text-[32px]', isIncome ? 'text-pos' : 'text-ink')}>
+          {isIncome ? '+' : ''}
+          {formatRupiah(expense.amount)}
+        </p>
         <p className="mt-1.5 text-[13px] text-ink-2">{formatDateLong(expense.occurredOn)}</p>
 
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm">
-          <Detail label="Tempat" value={expense.merchant ?? '—'} />
-          <Detail label="Kategori" value={expense.category?.name ?? 'Tanpa kategori'} />
-          <Detail label="Metode bayar" value={PAYMENT_METHOD_LABELS[expense.paymentMethod]} />
-          <Detail label="Catatan" value={expense.note ?? '—'} />
-        </dl>
+        {isIncome ? (
+          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm">
+            <Detail label="Jenis" value="Pemasukan" />
+            <Detail label="Dari mana" value={expense.merchant ?? '—'} />
+            <Detail label="Catatan" value={expense.note ?? '—'} />
+          </dl>
+        ) : (
+          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm">
+            <Detail label="Tempat" value={expense.merchant ?? '—'} />
+            <Detail label="Kategori" value={expense.category?.name ?? 'Tanpa kategori'} />
+            <Detail label="Metode bayar" value={PAYMENT_METHOD_LABELS[expense.paymentMethod]} />
+            <Detail label="Catatan" value={expense.note ?? '—'} />
+          </dl>
+        )}
 
         {expense.bill ? (
           <Link
@@ -174,13 +187,20 @@ export function ExpenseDetailPage() {
       ) : null}
 
       {editing ? (
-        <EditSheet expenseId={expense.id} onClose={() => setEditing(false)} initial={expense} />
+        <EditSheet
+          expenseId={expense.id}
+          income={isIncome}
+          onClose={() => setEditing(false)}
+          initial={expense}
+        />
       ) : null}
 
       <Sheet
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}
-        title={isTransfer ? 'Hapus pindah uang?' : 'Hapus pengeluaran?'}
+        title={
+          isTransfer ? 'Hapus pindah uang?' : isIncome ? 'Hapus pemasukan?' : 'Hapus pengeluaran?'
+        }
       >
         <p className="text-sm text-ink-2">
           {isTransfer
@@ -216,10 +236,13 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 function EditSheet({
   expenseId,
+  income,
   initial,
   onClose,
 }: {
   expenseId: number;
+  /** Income has no category or payment method, so those fields are not offered. */
+  income: boolean;
   initial: {
     amount: number;
     occurredOn: string;
@@ -248,8 +271,7 @@ function EditSheet({
       // keep theirs (PRD 6.17).
       merchant: merchant.trim() === '' ? null : merchant.trim(),
       note: note.trim() === '' ? null : note.trim(),
-      paymentMethod,
-      categoryId,
+      ...(income ? {} : { paymentMethod, categoryId }),
     });
 
     toast.success('Perubahan tersimpan');
@@ -257,7 +279,11 @@ function EditSheet({
   };
 
   return (
-    <Sheet open onOpenChange={(next) => !next && onClose()} title="Edit pengeluaran">
+    <Sheet
+      open
+      onOpenChange={(next) => !next && onClose()}
+      title={income ? 'Edit pemasukan' : 'Edit pengeluaran'}
+    >
       <div className="flex flex-col gap-4">
         <Field label="Nominal" required>
           <Input
@@ -277,7 +303,7 @@ function EditSheet({
           />
         </Field>
 
-        <Field label="Tempat">
+        <Field label={income ? 'Dari mana' : 'Tempat'}>
           <Input
             value={merchant}
             maxLength={120}
@@ -285,21 +311,25 @@ function EditSheet({
           />
         </Field>
 
-        <CategoryPicker value={categoryId} onChange={setCategoryId} />
+        {income ? null : (
+          <>
+            <CategoryPicker value={categoryId} onChange={setCategoryId} />
 
-        <Field label="Metode bayar">
-          <ChipRow>
-            {PAYMENT_METHODS.map((method) => (
-              <Chip
-                key={method}
-                selected={paymentMethod === method}
-                onClick={() => setPaymentMethod(method)}
-              >
-                {PAYMENT_METHOD_LABELS[method]}
-              </Chip>
-            ))}
-          </ChipRow>
-        </Field>
+            <Field label="Metode bayar">
+              <ChipRow>
+                {PAYMENT_METHODS.map((method) => (
+                  <Chip
+                    key={method}
+                    selected={paymentMethod === method}
+                    onClick={() => setPaymentMethod(method)}
+                  >
+                    {PAYMENT_METHOD_LABELS[method]}
+                  </Chip>
+                ))}
+              </ChipRow>
+            </Field>
+          </>
+        )}
 
         <Field label="Catatan">
           <Textarea
