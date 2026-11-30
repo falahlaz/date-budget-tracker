@@ -110,47 +110,61 @@ jobs:
     needs: image-build
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    env:
+      # Server (arunoir) ada di belakang NAT; SSH masuk lewat Cloudflare Tunnel.
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJdPVcYqanLhhuf/+u0lyhvdZp2oxrdnSdaPYlevNwlj
+      APP_DIR: /home/${{ secrets.SSH_USER }}/apps/${{ vars.APP_NAME }}
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Ensure target directory exists
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: mkdir -p /home/${{ secrets.SSH_USER }}/${{ vars.APP_NAME }}
+      - name: Install cloudflared
+        run: |
+          curl -fsSL -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+          sudo dpkg -i /tmp/cloudflared.deb
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "$SSH_HOST $SSH_HOST_KEY" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host deploy
+            HostName $SSH_HOST
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            ProxyCommand cloudflared access ssh --hostname %h
+          EOF
+          ssh deploy 'hostname'
 
       - name: Copy docker-compose.yml
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
-          source: "docker-compose.yml"
-          target: "/home/${{ secrets.SSH_USER }}/${{ vars.APP_NAME }}"
+        run: |
+          ssh deploy "mkdir -p '$APP_DIR'"
+          scp docker-compose.yml "deploy:$APP_DIR/docker-compose.yml"
+
+      - name: Set Environment Variables
+        run: |
+          umask 077
+          cat << 'EOF' > .env.deploy
+          NODE_ENV=production
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          EOF
+          scp .env.deploy "deploy:$APP_DIR/.env"
+          rm -f .env.deploy
 
       - name: Deploy
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
-          script: |
-            cd /home/${{ secrets.SSH_USER }}/${{ vars.APP_NAME }}
-
-            cat << 'EOF' > .env
-            NODE_ENV=production
-            JWT_SECRET=${{ secrets.JWT_SECRET }}
-            EOF
-
-            docker compose pull app
-            docker compose up -d app
-            docker image prune -f
-      
-        
+        run: |
+          ssh deploy "bash -se" <<EOF
+          cd '$APP_DIR'
+          docker compose pull app
+          docker compose up -d app
+          docker image prune -f
+          EOF
