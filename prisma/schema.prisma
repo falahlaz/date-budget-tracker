@@ -48,6 +48,9 @@ enum TransactionKind {
   LOAN_OUT
   /// Some or all of a loan coming back into this wallet. Written only by the loans service.
   LOAN_IN
+  /// Money coming into the date-budget wallet from outside: cashback, change handed back,
+  /// a gift. One plain row; the date engine treats it like a transfer in.
+  INCOME
 }
 
 /// Which way the money moved. A deterministic function of `kind` (v2 section 9.2), stored

@@ -1,4 +1,4 @@
-import { HandCoins, ImageIcon } from 'lucide-react';
+import { ArrowDownLeft, HandCoins, ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { formatDayShort, formatRupiah } from '@/lib/format';
@@ -12,6 +12,7 @@ import { PAYMENT_METHOD_LABELS, type Transaction } from '@/types/api';
  */
 export function ExpenseRow({ expense, showDate = true }: { expense: Transaction; showDate?: boolean }) {
   if (expense.loan) return <LoanLine expense={expense} showDate={showDate} />;
+  if (expense.kind === 'INCOME') return <IncomeLine expense={expense} showDate={showDate} />;
 
   const title = expense.merchant ?? expense.category?.name ?? 'Tanpa kategori';
 
@@ -89,6 +90,38 @@ function LoanLine({ expense, showDate }: { expense: Transaction; showDate: boole
         >
           {incoming ? '+' : ''}
           {formatRupiah(expense.amount)}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Money that came into the wallet from outside. It has no category or payment method, so
+ * the row says what it is instead, and the amount is green with a plus sign so it never
+ * reads as spending at a glance.
+ */
+function IncomeLine({ expense, showDate }: { expense: Transaction; showDate: boolean }) {
+  return (
+    <li>
+      <Link
+        to={`/expenses/${expense.id}`}
+        data-tap
+        className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
+      >
+        <ArrowDownLeft aria-hidden className="h-3.5 w-3.5 shrink-0 text-pos" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-ink">
+            {expense.merchant ?? 'Pemasukan'}
+          </span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3">
+            {showDate ? <span>{formatDayShort(expense.occurredOn)}</span> : null}
+            {showDate ? <span aria-hidden>·</span> : null}
+            <span>Pemasukan</span>
+          </span>
+        </span>
+        <span className="tabular shrink-0 font-mono text-[13px] font-medium text-pos">
+          +{formatRupiah(expense.amount)}
         </span>
       </Link>
     </li>

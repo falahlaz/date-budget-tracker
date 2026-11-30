@@ -99,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : (
             <li className="flex shrink-0 pl-1.5">
               <ActionButton
-                label="Catat pengeluaran"
+                label="Catat pengeluaran atau pemasukan"
                 onClick={() => openSheet('/expenses/new')}
                 className="bg-accent text-accent-on"
                 shadow="var(--accent)"

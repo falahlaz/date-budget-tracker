@@ -26,6 +26,8 @@ export type ExpenseFilters = {
 };
 
 export interface ExpenseInput {
+  /** Omitted means SPEND. INCOME is the only other kind this form writes. */
+  kind?: 'SPEND' | 'INCOME';
   occurredOn: string;
   amount: number;
   categoryId?: number | null;

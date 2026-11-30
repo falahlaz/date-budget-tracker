@@ -104,6 +104,7 @@ export function ExpenseListPage() {
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   const total = query.data?.pages[0]?.total ?? 0;
   const sumAmount = query.data?.pages[0]?.sumAmount ?? 0;
+  const incomeAmount = query.data?.pages[0]?.incomeAmount ?? 0;
   const hasFilters = Boolean(categoryId || merchantKey || dayType || debouncedSearch);
 
   return (
@@ -124,7 +125,11 @@ export function ExpenseListPage() {
           <div className="min-w-0 text-center">
             <div className="text-[15px] font-semibold text-ink">{formatPeriodLong(period)}</div>
             <div className="tabular mt-0.5 text-[11.5px] text-ink-3">
-              {total} {savings ? 'transaksi' : 'pengeluaran'} · {formatRupiah(sumAmount)}
+              {total} {savings || incomeAmount > 0 ? 'transaksi' : 'pengeluaran'} ·{' '}
+              {formatRupiah(sumAmount)}
+              {incomeAmount > 0 ? (
+                <span className="whitespace-nowrap text-pos"> · +{formatRupiah(incomeAmount)} masuk</span>
+              ) : null}
             </div>
           </div>
           <StepButton
