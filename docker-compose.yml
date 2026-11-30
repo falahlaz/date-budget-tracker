@@ -43,7 +43,7 @@ services:
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-}
       SEED_USER_NAME: ${SEED_USER_NAME:-}
     ports:
-      - '${PORT:-3000}:3000'
+      - '127.0.0.1:${PORT:-3000}:3000'
     volumes:
       - ./storage:/app/storage
     healthcheck:
