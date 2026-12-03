@@ -10,10 +10,9 @@ import {
   Plus,
   Receipt,
   Settings,
-  Sparkles,
   Sun,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/auth-context';
 import { useActiveWalletType } from '@/features/wallets/wallet-context';
@@ -233,18 +232,47 @@ function SideLink({ to, label, icon: Icon, end }: NavItem) {
   );
 }
 
-/** The logo: a rounded square in the hero gradient with a wallet glyph. */
+/**
+ * The Tanggal Tua mark: a month's last page (31) with a coin, on the hero gradient.
+ * Same artwork as public/icon.svg. Gradient ids come from useId so two marks on one page
+ * never borrow each other's fill.
+ */
 export function BrandMark({ className }: { className?: string }) {
+  const id = useId();
+
   return (
-    <span
+    <svg
+      viewBox="0 0 512 512"
       aria-hidden
-      className={cn(
-        'hero-surface grid h-9 w-9 shrink-0 place-items-center rounded-xl shadow-[0_6px_16px_-6px_var(--accent)]',
-        className,
-      )}
+      className={cn('h-9 w-9 shrink-0 drop-shadow-[0_6px_12px_rgba(70,54,214,0.35)]', className)}
     >
-      <Sparkles className="h-[18px] w-[18px]" strokeWidth={2.25} />
-    </span>
+      <defs>
+        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#6A5CFF" />
+          <stop offset="1" stopColor="#4636D6" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="116" fill={`url(#${id}bg)`} />
+      <g transform="translate(-18 -14)">
+        <rect x="100" y="132" width="284" height="268" rx="52" fill="#FFFFFF" />
+        <path d="M100 184a52 52 0 0 1 52-52h180a52 52 0 0 1 52 52v28H100z" fill="#D6D2FB" />
+        <rect x="164" y="98" width="30" height="72" rx="15" fill="#FFFFFF" />
+        <rect x="290" y="98" width="30" height="72" rx="15" fill="#FFFFFF" />
+        <g
+          fill="none"
+          stroke="#4B40D6"
+          strokeWidth="30"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          transform="translate(236 304) scale(0.9) translate(-236 -304)"
+        >
+          <path d="M160 262c6-20 24-30 44-30 24 0 42 14 42 34 0 20-18 32-38 32 22 0 42 12 42 34 0 22-20 38-46 38-22 0-40-10-46-30" />
+          <path d="M282 254l28-20v122" />
+        </g>
+        <circle cx="392" cy="392" r="78" fill="#F4B43F" stroke="#FFFFFF" strokeWidth="16" />
+        <circle cx="392" cy="392" r="48" fill="none" stroke="#C98A12" strokeWidth="10" />
+      </g>
+    </svg>
   );
 }
 

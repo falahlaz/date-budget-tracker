@@ -280,7 +280,7 @@ function AuthLayout({
         <span aria-hidden className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-white/5" />
 
         <div className="relative flex items-center gap-2.5">
-          <BrandMark className="bg-white/20 shadow-none" />
+          <BrandMark className="h-10 w-10 drop-shadow-[0_6px_16px_rgba(20,10,90,0.35)]" />
           <span className="text-lg font-extrabold tracking-tight">Tanggal Tua</span>
         </div>
 
