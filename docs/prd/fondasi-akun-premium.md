@@ -153,10 +153,19 @@ CREATE TABLE premium_grants (
   PRIMARY KEY (id),
   KEY idx_grant_user (user_id, created_at),
   CONSTRAINT fk_grant_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-Untuk `down.sql`: kalau masih ada user dengan `premium_until > NOW()`, migrasi **HARUS** menolak jalan dan menyebut jumlah user yang terdampak. Rollback tidak boleh diam-diam mencabut Premium orang yang sudah membayar. Ini mengikuti prinsip "down.sql refuses rather than destroys" di README.
+Collation mengikuti migrasi yang sudah ada (`utf8mb4_unicode_ci`), bukan `utf8mb4_0900_ai_ci`.
+
+`down.sql` mengikuti prinsip "down.sql refuses rather than destroys" di README dan **HARUS** menolak jalan dalam dua kondisi:
+
+1. **Masih ada user Premium aktif** (`premium_until > UTC_TIMESTAMP()`). Rollback tidak boleh diam-diam mencabut Premium orang yang sudah membayar.
+2. **`premium_grants` berisi baris.** Itu satu-satunya jejak audit siapa diberi Premium, dan dibutuhkan kalau ada sengketa pembayaran.
+
+`password_reset_tokens` dan `usage_counters` boleh di-drop tanpa penjaga. Isinya link yang kedaluwarsa dalam satu jam dan hitungan kuota bulan berjalan, jadi kehilangannya paling-paling membuat user minta email reset lagi atau mendapat beberapa scan ekstra.
+
+Migrasi ini tidak mengubah bentuk respons API, jadi snapshot gate dijalankan dengan `SNAPSHOT_STRICT=1`. Penyesuaian bawaan `snapshot:diff` khusus untuk migrasi v1.1→v2, dan kalau dipakai di sini akan melaporkan beda palsu.
 
 ### A.5 API contract (NORMATIF)
 
@@ -258,7 +267,7 @@ CREATE TABLE password_reset_tokens (
   UNIQUE KEY uq_reset_token_hash (token_hash),
   KEY idx_reset_user (user_id, created_at),
   CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
 ### B.4 API contract (NORMATIF)
@@ -414,10 +423,10 @@ CREATE TABLE usage_counters (
   PRIMARY KEY (id),
   UNIQUE KEY uq_usage (user_id, feature, period),
   CONSTRAINT fk_usage_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-Tabel ini dibuat di **milestone A**, bersama tabel fondasi lain, supaya hanya ada satu migrasi fondasi.
+Tabel ini dibuat di **milestone M1**, bersama tabel fondasi lain, supaya hanya ada satu migrasi fondasi.
 
 ### D.3 API contract (NORMATIF)
 

@@ -128,6 +128,9 @@ export async function resetDatabase(prisma: PrismaService): Promise<void> {
   await prisma.wallet.deleteMany();
   await prisma.category.deleteMany();
   await prisma.refreshToken.deleteMany();
+  await prisma.passwordResetToken.deleteMany();
+  await prisma.usageCounter.deleteMany();
+  await prisma.premiumGrant.deleteMany();
   await prisma.user.deleteMany();
 }
 
