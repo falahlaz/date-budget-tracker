@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AppModule } from '@/app.module';
@@ -82,7 +82,12 @@ export const TEST_USER = {
  * mean anything against actual SQL.
  */
 export async function createHarness(
-  options: { login?: boolean; today?: string } = {},
+  options: {
+    login?: boolean;
+    today?: string;
+    /** Last chance to override providers -- OCR, mail -- before the module compiles. */
+    configure?: (builder: TestingModuleBuilder) => void;
+  } = {},
 ): Promise<Harness> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
 
@@ -91,6 +96,8 @@ export async function createHarness(
   if (clock) {
     builder.overrideProvider(ClockService).useValue(clock);
   }
+
+  options.configure?.(builder);
 
   const moduleRef = await builder.compile();
 
