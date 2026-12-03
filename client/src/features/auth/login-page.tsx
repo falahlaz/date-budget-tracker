@@ -1,5 +1,5 @@
 import { CalendarHeart, Eye, EyeOff, PartyPopper, PiggyBank } from 'lucide-react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { BrandMark } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
@@ -23,12 +23,48 @@ export interface LoginNotice {
   notice?: string;
 }
 
+const FLASH_KEY = 'tanggal-tua.login-notice';
+
+/**
+ * A message for the next login screen that survives the protected route's own redirect,
+ * which drops navigation state: used after the account is deleted, when the sign-out and
+ * the redirect race.
+ */
+export function flashLoginNotice(message: string): void {
+  try {
+    window.sessionStorage.setItem(FLASH_KEY, message);
+  } catch {
+    // Storage blocked: the login screen simply shows no message.
+  }
+}
+
+function useFlashNotice(): string | null {
+  const [message] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(FLASH_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.removeItem(FLASH_KEY);
+    } catch {
+      // Nothing to clear.
+    }
+  }, []);
+
+  return message;
+}
+
 /** S1 (PRD 9.2): sign in. */
 export function LoginPage() {
   const { login, status } = useAuth();
   const registrationEnabled = useRegistrationEnabled();
   const passwordResetEnabled = useAuthConfig().data?.passwordResetEnabled === true;
-  const notice = (useLocation().state as LoginNotice | null)?.notice;
+  const flash = useFlashNotice();
+  const notice = (useLocation().state as LoginNotice | null)?.notice ?? flash;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);

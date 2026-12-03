@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/types/api';
 import { DeleteAccountSheet } from './data-account-section';
@@ -16,8 +16,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 function LoginProbe() {
-  const state = useLocation().state as { notice?: string } | null;
-  return <p>login: {state?.notice}</p>;
+  return <p>login: {window.sessionStorage.getItem('tanggal-tua.login-notice')}</p>;
 }
 
 function renderSheet(user: Partial<AuthUser> = {}) {

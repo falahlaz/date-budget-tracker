@@ -8,7 +8,7 @@ import { Field, Input } from '@/components/ui/input';
 import { SectionHead } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
 import { useAuth } from '@/features/auth/auth-context';
-import type { LoginNotice } from '@/features/auth/login-page';
+import { flashLoginNotice } from '@/features/auth/login-page';
 import { premiumUntilLabel } from '@/features/premium/plan-badge';
 import { ApiError } from '@/lib/api';
 import { todayInJakarta } from '@/lib/today';
@@ -83,9 +83,9 @@ export function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
       await deleteAccount(password);
       queryClient.clear();
       clearAppStorage();
+      flashLoginNotice('Akun kamu sudah dihapus.');
       forgetSession();
-      const state: LoginNotice = { notice: 'Akun kamu sudah dihapus.' };
-      navigate('/login', { replace: true, state });
+      navigate('/login', { replace: true });
     } catch (caught) {
       const apiError = caught as ApiError;
       setError(

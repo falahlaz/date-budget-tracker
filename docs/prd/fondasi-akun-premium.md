@@ -9,7 +9,7 @@
 - falahlaz/date-budget-tracker#36 (Kunci scan struk dengan kuota bulanan)
 
 **Owner:** Falah
-**Status:** Draft, menunggu review
+**Status:** Diimplementasikan (M1–M7) di branch `claude/tender-feynman-rgrrdl`. Penyimpangan dari draf dicatat di bagian 7
 **Bahasa dokumen:** Indonesia (prose) + English (identifier, schema, API, code)
 
 ---
@@ -230,7 +230,7 @@ Konfigurasi env (ditambahkan ke `env.schema.ts`):
 
 | Variabel | Wajib | Keterangan |
 |---|---|---|
-| `MAIL_DRIVER` | – | `log` (default) atau `resend` |
+| `MAIL_DRIVER` | – | `resend`, `log`, atau `disabled`. Kosong → `log` di luar production, `disabled` di production (lihat bagian 7) |
 | `RESEND_API_KEY` | kalau `resend` | Validasi zod menolak boot kalau driver `resend` tapi key kosong |
 | `MAIL_FROM` | kalau `resend` | Contoh: `Tanggal Tua <noreply@domain>` |
 | `APP_PUBLIC_URL` | ya, di production | Basis link di email, misalnya `https://tanggaltua.example`. Link **tidak boleh** dibangun dari header `Host`, karena header itu bisa dipalsukan (host header poisoning) |
@@ -472,7 +472,7 @@ POST /api/transactions/scan          (endpoint yang sudah ada)
 | Variabel | Default | Bagian |
 |---|---|---|
 | `PREMIUM_CONTACT_URL` | kosong | A |
-| `MAIL_DRIVER` | `log` | B |
+| `MAIL_DRIVER` | `log` (dev) / `disabled` (production) | B |
 | `RESEND_API_KEY` | – | B |
 | `MAIL_FROM` | – | B |
 | `APP_PUBLIC_URL` | `http://localhost:3000` (wajib diisi di production) | B |
@@ -574,3 +574,16 @@ Setiap milestone adalah **satu PR** yang bisa di-merge sendiri. Urutannya dibuat
 | K5 | Hapus akun langsung permanen, atau ada masa tunggu (misalnya 7 hari bisa dibatalkan)? | Langsung permanen |
 | K6 | Ekspor #26 cukup JSON (CSV dan PDF jadi Premium di #32)? | Ya |
 | K7 | Tujuan tombol "Hubungi kami untuk Premium" sebelum ada payment gateway | Link WhatsApp lewat `PREMIUM_CONTACT_URL` |
+
+---
+
+## 7. Catatan implementasi (penyimpangan dari draf)
+
+1. **`MAIL_DRIVER` kosong di production = `disabled`, bukan gagal boot.** Push ke `main` langsung deploy, dan `docker-compose.yml` memasang `NODE_ENV=production`. Kalau aturan "production wajib email" dipakai mentah-mentah, server live mati saat upgrade sebelum Resend disiapkan. Jadi:
+   - `MAIL_DRIVER=log` di production tetap **ditolak** boot (aturan B.1 terjaga: tidak ada reset yang pura-pura terkirim).
+   - Kosong → driver `disabled`: "Lupa password?" disembunyikan (`/auth/config` → `passwordResetEnabled: false`) dan kedua endpoint menjawab 403.
+   - Begitu `MAIL_DRIVER=resend` + key + `MAIL_FROM` + `APP_PUBLIC_URL` diisi, reset aktif tanpa perubahan kode.
+2. **Kode error baru `INVALID_PASSWORD` (401)** untuk password yang diketik ulang salah (hapus akun, ganti password). Client menganggap setiap `401 UNAUTHORIZED` sebagai sesi habis, lalu refresh dan logout; untuk salah ketik itu jawaban yang salah. Status HTTP tetap 401 sesuai C.2; hanya kodenya yang beda. Bug yang sama di ganti password ikut beres.
+3. **Batas 3 email reset per jam dihitung di bawah row lock** (`SELECT … FOR UPDATE` pada baris user). Tanpa itu, request paralel bisa sama-sama lolos hitungan dan mengirim lebih dari 3 email.
+4. **Ekspor tidak menyertakan `storageKey`/`thumbKey` struk.** Itu path di server, bukan data user; filenya memang tidak ikut ekspor (C.1 #2).
+5. **Daftar tabel user ada di satu tempat:** `src/modules/account/user-data.ts` (`USER_TABLES`), dipakai ekspor dan penghapusan sekaligus; test penjaga skema (C.4 #4) membandingkannya dengan `Prisma.dmmf`.

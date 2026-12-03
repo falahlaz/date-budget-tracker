@@ -77,6 +77,7 @@ Open <http://localhost:5173>. The Vite dev server proxies `/api` to Nest.
 | `npm run test:e2e` | Full supertest suite — **needs a running MySQL** |
 | `npm --prefix client test` | Client unit tests |
 | `npm run cli -- user:create …` | Create a user + their default categories |
+| `npm run cli -- user:premium --email=…` | Show, grant (`--days`, `--until`, `--lifetime`) or `--revoke` Premium |
 | `npm run cli -- categories:recolour` | Move categories off the pre-revamp palette (`--dry-run` first) |
 | `npm run backup` | `mysqldump` + receipt storage into one dated tarball |
 | `npm run prisma:migrate` | Create/apply a migration in development |
@@ -394,9 +395,72 @@ was then confirmed to still fail on a one-rupiah change and on a fabricated tran
 
 ---
 
+## Premium & kuota
+
+Plan comes from one column, `users.premium_until`: a date in the future means Premium,
+anything else means Free. There is no payment gateway yet; Premium is granted by hand, and
+every change is written to the append-only `premium_grants` table.
+
+```bash
+npm run cli -- user:premium --email=rani@example.com                 # status + history
+npm run cli -- user:premium --email=rani@example.com --days=30 --note="transfer BCA 3/12"
+npm run cli -- user:premium --email=rani@example.com --until=2027-06-30
+npm run cli -- user:premium --email=rani@example.com --lifetime
+npm run cli -- user:premium --email=rani@example.com --revoke
+```
+
+`--days` extends from whichever is later, today or the current end date, so a renewal
+never eats the days already paid for. Dates are read and printed in `APP_TZ`.
+
+**Receipt scan quota.** Free accounts get 10 scans per calendar month (WIB); Premium is
+unlimited. A scan that fails gives its slot back. Over the limit the server answers
+`402 PREMIUM_REQUIRED` with `details` naming the feature and the reason, and the client
+opens the paywall. `GET /api/account/usage` returns this month's use; every scan response
+carries the same snapshot in `quota`. Scans are also rate limited to 10 a minute per user.
+
+The paywall's "Hubungi kami" button opens `PREMIUM_CONTACT_URL` (a `wa.me` link, a form);
+without it, the paywall says Premium is coming soon.
+
+---
+
+## Reset password
+
+"Lupa password?" on the login screen emails a link valid for **60 minutes**. Only the
+SHA-256 of the token is stored, a link works once, asking again kills the previous link, and
+an account gets at most three emails an hour. The answer is the same whether or not the
+address has an account. Setting a new password signs every device out.
+
+| `MAIL_DRIVER` | Behaviour |
+|---|---|
+| `resend` | Sends through [Resend](https://resend.com). Needs `RESEND_API_KEY`, `MAIL_FROM` (verified domain) and `APP_PUBLIC_URL` |
+| `log` | Prints the email, link included, to the server log. Development only; refused in production |
+| `disabled` | No email; "Lupa password?" is hidden and the endpoints answer 403 |
+| *(unset)* | `log` in development, `disabled` in production |
+
+`APP_PUBLIC_URL` is the base of the link (`https://your-domain`). It is never taken from
+the request's `Host` header, which the client controls.
+
+---
+
+## Data & akun
+
+Settings → **Data & akun**:
+
+- **Unduh semua data (JSON)** — `GET /api/account/export`, free for everyone, 5 an hour. Every
+  row the user owns, soft-deleted transactions and Premium history included; no password
+  hash, tokens or usage counters, and no receipt image files.
+- **Hapus akun** — `DELETE /api/account` with the current password and the word `HAPUS`.
+  Immediate and permanent: every row goes in one transaction, then the receipt files.
+  Remaining Premium is lost. Database backups keep the data until they are rotated.
+
+`src/modules/account/user-data.ts` lists every user table for both; a test fails when a new
+model with a `userId` column is not added to it.
+
+---
+
 ## Security notes
 
-- Every endpoint except login, refresh and health requires a bearer token, and **every
+- Every endpoint except login, refresh, health, auth config and forgot/reset password requires a bearer token, and **every
   query is scoped by `user_id`**.
 - Refresh tokens are stored only as SHA-256 digests, rotated on every use, and revoked
   wholesale when the password changes. The cookie is httpOnly and scoped to `/api/auth`.
@@ -410,7 +474,11 @@ was then confirmed to still fail on a one-rupiah change and on a fabricated tran
   prefilled form and presses Simpan.
 - Receipt images are streamed through an authenticated, ownership-checked endpoint. They are
   never exposed via static middleware.
-- Login is rate limited to 5 attempts per 15 minutes per IP.
+- Login is rate limited to 5 attempts per 15 minutes per IP. Forgot/reset password and
+  account deletion share that limit.
+- A wrong *re-typed* password (change password, delete account) answers
+  `401 INVALID_PASSWORD`, distinct from `UNAUTHORIZED`, so the client does not mistake a
+  typo for an expired session and sign the user out.
 
 ---
 
