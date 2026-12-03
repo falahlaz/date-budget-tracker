@@ -153,7 +153,7 @@ export function SavingsDetailSheet({
         <div className="flex flex-col gap-4">
           <div
             className={cn(
-              'flex items-baseline gap-2 border-b-2 pb-3',
+              'flex items-baseline gap-2 rounded-2xl border-2 bg-surface-2/50 px-4 py-3.5',
               isWithdrawal ? 'border-neg' : 'border-pos',
             )}
           >
@@ -163,7 +163,7 @@ export function SavingsDetailSheet({
               aria-label="Nominal"
               value={amountText}
               onChange={(event) => setAmountText(formatAmountInput(event.target.value))}
-              className="amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[38px] focus:border-0"
+              className="amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[38px] shadow-none hover:border-0 focus:border-0 focus:bg-transparent focus:shadow-none focus-visible:outline-none"
             />
           </div>
 

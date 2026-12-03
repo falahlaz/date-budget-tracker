@@ -21,8 +21,8 @@ disagreement between the code and those sections, the PRD wins.
 | ORM / DB | Prisma 6 · MySQL 8.0 (InnoDB, utf8mb4) |
 | Frontend | React 19 · Vite 6 · TypeScript, served by Nest in production |
 | State | TanStack Query v5 |
-| Styling | Tailwind CSS v4, mobile-first · "Periwinkle & Butter" (`requirements/budget-tracker-theme.css`) |
-| Type | Fraunces (money) · Public Sans (UI) · IBM Plex Mono (receipts, micro labels) |
+| Styling | Tailwind CSS v4, mobile-first · "Iris & Sunshine" tokens in `client/src/index.css` (the original "Periwinkle & Butter" brief is kept in `requirements/`) |
+| Type | Plus Jakarta Sans everywhere, tabular figures for money |
 | Charts | Recharts (lazy-loaded) |
 | Auth | JWT HS256 + rotating refresh cookie + argon2id |
 | Dates | date-fns / date-fns-tz, everything in Asia/Jakarta |
@@ -43,6 +43,11 @@ docker compose up --build
 The app comes up on <http://localhost:3000>. Migrations run automatically on start, and if
 `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` are set **and the users table is empty**, that
 account is created with the seven default categories.
+
+To let other people create their own accounts from the login screen, set
+`ALLOW_REGISTRATION=true`. It is off by default, so upgrading a personal deploy never opens
+sign-ups by surprise; while it is off, `/register` explains that sign-up is closed and
+accounts still come from the CLI.
 
 ### Local development
 
@@ -411,7 +416,7 @@ was then confirmed to still fail on a one-rupiah change and on a fabricated tran
 
 ## Not in v1
 
-Multi-user or shared budgets, public sign-up, national holiday handling (red dates are
+Shared budgets between users, national holiday handling (red dates are
 ordinary weekdays), bank/e-wallet integration, non-date budget categories,
 multi-currency, push reminders, and PDF/Excel export. Offline **reads** work; offline
 writes are deliberately out of scope — a queued expense replayed later would corrupt the

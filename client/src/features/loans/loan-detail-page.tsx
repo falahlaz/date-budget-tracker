@@ -74,7 +74,7 @@ export function LoanDetailPage() {
       </div>
 
       <Card className="mb-7">
-        <div className="label-micro mb-2 text-[10px] tracking-[0.14em]">
+        <div className="label-micro mb-2 text-[11px]">
           {loan.status === 'SETTLED' ? 'Udah lunas' : 'Masih ngutang'}
         </div>
         <p className="amount-display text-[32px] text-ink">

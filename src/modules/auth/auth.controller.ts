@@ -19,6 +19,7 @@ import { Env } from '@/config/env.schema';
 import { AuthService, LoginResult } from './auth.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 import {
   LOGIN_THROTTLER,
   LOGIN_THROTTLE_LIMIT,
@@ -48,6 +49,30 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     const result = await this.auth.login(dto.email, dto.password, request.get('user-agent'));
+    return this.respondWithSession(result, response);
+  }
+
+  /** What the sign-in screen needs to know before anyone is signed in. */
+  @Public()
+  @Get('config')
+  @ApiOperation({ summary: 'Public auth settings (whether sign-up is open)' })
+  publicConfig(): { registrationEnabled: boolean } {
+    return { registrationEnabled: this.auth.registrationEnabled };
+  }
+
+  /** Shares the login throttle: both are unauthenticated writes worth rate-limiting. */
+  @Public()
+  @UseGuards(LoginThrottlerGuard)
+  @Throttle({ [LOGIN_THROTTLER]: { limit: LOGIN_THROTTLE_LIMIT, ttl: LOGIN_THROTTLE_TTL_MS } })
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create an account and sign in (when ALLOW_REGISTRATION=true)' })
+  async register(
+    @Body() dto: RegisterDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.auth.register(dto, request.get('user-agent'));
     return this.respondWithSession(result, response);
   }
 

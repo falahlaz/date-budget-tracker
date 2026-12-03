@@ -55,8 +55,8 @@ export class UsersService {
    * The wallet is not optional: from v2 on, a transaction belongs to a wallet, so an
    * account without one cannot record anything (PRD v2 section 4.2).
    *
-   * There is no public registration endpoint (PRD 3); this is reached only from the CLI
-   * or the empty-database bootstrap.
+   * Reached from the CLI, the empty-database bootstrap, and /auth/register when
+   * ALLOW_REGISTRATION is on.
    */
   async createUser(input: { email: string; password: string; displayName: string }): Promise<User> {
     const email = input.email.toLowerCase();

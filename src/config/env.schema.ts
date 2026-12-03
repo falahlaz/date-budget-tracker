@@ -31,6 +31,16 @@ export const envSchema = z.object({
     .optional()
     .transform((value) => (value === undefined ? undefined : value === 'true')),
 
+  /**
+   * Whether anyone can create an account from the login screen. Off by default so an
+   * existing personal deploy does not open sign-ups by surprise on upgrade; turn it on for
+   * a public instance.
+   */
+  ALLOW_REGISTRATION: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+
   STORAGE_DRIVER: z.enum(['local']).default('local'),
   STORAGE_ROOT: z.string().min(1).default('./storage'),
 

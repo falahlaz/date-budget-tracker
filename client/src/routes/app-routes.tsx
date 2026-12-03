@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/app-shell';
-import { LoginPage } from '@/features/auth/login-page';
+import { LoginPage, RegisterPage } from '@/features/auth/login-page';
 import { BillDetailPage } from '@/features/bills/bill-detail-page';
 import { BillsPage } from '@/features/bills/bills-page';
 import { BudgetPage } from '@/features/budget/budget-page';
@@ -101,6 +101,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route
         path="*"
         element={

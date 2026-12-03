@@ -23,7 +23,7 @@ export function SectionHead({
 }) {
   return (
     <div className={cn('mb-3 flex items-baseline justify-between gap-3', className)}>
-      <span className="label-micro">{title}</span>
+      <h2 className="text-[15px] font-bold tracking-tight text-ink">{title}</h2>
       {action}
     </div>
   );
@@ -35,7 +35,7 @@ export function SectionLink({ onClick, children }: { onClick: () => void; childr
       type="button"
       onClick={onClick}
       className={cn(
-        'relative min-h-0 text-xs font-medium text-accent-ink hover:underline',
+        'relative min-h-0 text-[13px] font-semibold text-accent-ink hover:underline',
         // A 44px-tall button beside an 11px label would set the whole row's height, so the
         // box stays small and an invisible pseudo-element carries the tap target instead.
         HIT_AREA,
@@ -67,7 +67,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex gap-0.5 rounded-sm border border-line bg-surface-2 p-0.5"
+      className="inline-flex gap-0.5 rounded-full bg-surface-2 p-1"
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -79,7 +79,7 @@ export function Segmented<T extends string>({
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative min-h-0 rounded-xs px-2.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase',
+              'relative min-h-0 rounded-full px-3 py-1.5 text-xs font-semibold',
               HIT_AREA,
               'transition-[background-color,color] duration-[var(--t-fast)] ease-out',
               selected ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink-2',

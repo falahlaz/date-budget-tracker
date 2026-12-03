@@ -20,9 +20,9 @@ export function ReceiptCard({
 }) {
   return (
     <div
-      className={cn('tabular rounded-lg border border-line bg-surface p-5 font-mono', className)}
+      className={cn('tabular rounded-lg border border-line/70 bg-surface p-5 shadow-sm', className)}
     >
-      <div className="label-micro mb-3.5 border-b border-dashed border-line-strong pb-3.5 text-[10px] tracking-[0.14em]">
+      <div className="mb-3 border-b border-line pb-3 text-[15px] font-bold tracking-tight text-ink">
         {caption}
       </div>
       {children}
@@ -72,25 +72,25 @@ export function ReceiptLine({
     : formatRupiah(amount);
 
   return (
-    <div className="py-1.5 text-[12.5px] text-ink-2">
+    <div className="py-1.5 text-[13.5px] text-ink-2">
       <div className="flex items-baseline gap-2">
         <span className={cn('min-w-0 shrink truncate', strong && 'text-ink')} title={label}>
           {label}
         </span>
         <span
           aria-hidden
-          className="min-w-4 -translate-y-[3px] flex-1 border-b border-dotted border-line-strong"
+          className="min-w-4 -translate-y-[3px] flex-1 border-b border-dashed border-line"
         />
         <span
           className={cn(
-            'shrink-0 font-medium whitespace-nowrap',
+            'shrink-0 font-semibold whitespace-nowrap',
             resolvedTone === 'pos' ? 'text-pos' : resolvedTone === 'neg' ? 'text-neg' : 'text-ink',
           )}
         >
           {text}
         </span>
       </div>
-      {detail ? <div className="mt-0.5 text-[10.5px] text-ink-3">{detail}</div> : null}
+      {detail ? <div className="mt-0.5 text-xs text-ink-3">{detail}</div> : null}
     </div>
   );
 }
@@ -100,7 +100,7 @@ export function ReceiptRule({ double }: { double?: boolean }) {
     return <div aria-hidden className="my-3 h-[3px] border-t border-b border-line-strong" />;
   }
 
-  return <div aria-hidden className="my-2.5 h-px bg-line-strong" />;
+  return <div aria-hidden className="my-2.5 h-px bg-line" />;
 }
 
 export function ReceiptTotal({
@@ -115,7 +115,7 @@ export function ReceiptTotal({
   return (
     <>
       <div className="flex items-baseline justify-between gap-3 pt-1">
-        <span className="label-micro min-w-0 truncate text-[11px] tracking-[0.1em]">{label}</span>
+        <span className="label-micro min-w-0 truncate">{label}</span>
         <span
           className={cn(
             'amount-display shrink-0 text-[26px] whitespace-nowrap',

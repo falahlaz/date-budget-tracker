@@ -286,7 +286,7 @@ export function DayTable({ days }: { days: DayRow[] }) {
             >
               <span
                 className={cn(
-                  'font-mono text-[10.5px] font-medium tracking-[0.06em] uppercase',
+                  'font-mono text-xs font-medium',
                   day.isToday ? 'text-accent-ink' : 'text-ink-3',
                 )}
               >
@@ -359,7 +359,7 @@ function WeekExpenses({ period, weekIndex }: { period: string; weekIndex: number
       <div className="flex flex-col gap-5">
         {[...byDate.entries()].map(([date, expenses]) => (
           <section key={date}>
-            <h3 className="mb-1 font-mono text-[10px] font-medium tracking-[0.12em] text-ink-3 uppercase">
+            <h3 className="mb-1 font-mono text-[11px] font-medium text-ink-3">
               {formatWeekdayShort(date)}, {formatDayShort(date)}
             </h3>
             <ul className="divide-y divide-line">
