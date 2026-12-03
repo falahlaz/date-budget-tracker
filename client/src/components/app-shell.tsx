@@ -12,7 +12,7 @@ import {
   Settings,
   Sun,
 } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/auth-context';
 import { useActiveWalletType } from '@/features/wallets/wallet-context';
@@ -233,44 +233,52 @@ function SideLink({ to, label, icon: Icon, end }: NavItem) {
 }
 
 /**
- * The Tanggal Tua mark: a month's last page (31) with a coin, on the hero gradient.
- * Same artwork as public/icon.svg. Gradient ids come from useId so two marks on one page
- * never borrow each other's fill.
+ * The Tanggal Tua mark: a calendar page curling up at the corner into a wink and a smile,
+ * the coin as its eye. Drawn on its own white tile so it reads on any ground, the violet
+ * login panel included. Same artwork as public/icon.svg.
  */
 export function BrandMark({ className }: { className?: string }) {
-  const id = useId();
-
   return (
     <svg
-      viewBox="0 0 512 512"
+      viewBox="0 0 1024 1024"
       aria-hidden
-      className={cn('h-9 w-9 shrink-0 drop-shadow-[0_6px_12px_rgba(70,54,214,0.35)]', className)}
+      className={cn('h-9 w-9 shrink-0 drop-shadow-[0_4px_10px_rgba(70,54,214,0.25)]', className)}
     >
-      <defs>
-        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6A5CFF" />
-          <stop offset="1" stopColor="#4636D6" />
-        </linearGradient>
-      </defs>
-      <rect width="512" height="512" rx="116" fill={`url(#${id}bg)`} />
-      <g transform="translate(-18 -14)">
-        <rect x="100" y="132" width="284" height="268" rx="52" fill="#FFFFFF" />
-        <path d="M100 184a52 52 0 0 1 52-52h180a52 52 0 0 1 52 52v28H100z" fill="#D6D2FB" />
-        <rect x="164" y="98" width="30" height="72" rx="15" fill="#FFFFFF" />
-        <rect x="290" y="98" width="30" height="72" rx="15" fill="#FFFFFF" />
-        <g
+      <rect width="1024" height="1024" rx="232" fill="#FFFFFF" />
+      <g transform="translate(-20 1)">
+        <path d="M232 288L270 258H708V560L734 766L682 804H232Z" fill="#5B50E8" />
+        <path d="M300 288H680V374L300 402Z" fill="#F4B43F" />
+        <path d="M302 566C326 690 450 758 590 766H318Z" fill="#F4B43F" />
+        <path d="M600 694L832 686L722 704Z" fill="#5B50E8" />
+        <path
+          d="M300 402L680 374C700 480 740 620 832 686L490 694C360 690 310 560 300 402Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M680 374C700 480 740 620 832 686L490 694C360 690 310 560 300 402"
           fill="none"
-          stroke="#4B40D6"
-          strokeWidth="30"
-          strokeLinecap="round"
+          stroke="#5B50E8"
+          strokeWidth="28"
           strokeLinejoin="round"
-          transform="translate(236 304) scale(0.9) translate(-236 -304)"
-        >
-          <path d="M160 262c6-20 24-30 44-30 24 0 42 14 42 34 0 20-18 32-38 32 22 0 42 12 42 34 0 22-20 38-46 38-22 0-40-10-46-30" />
-          <path d="M282 254l28-20v122" />
-        </g>
-        <circle cx="392" cy="392" r="78" fill="#F4B43F" stroke="#FFFFFF" strokeWidth="16" />
-        <circle cx="392" cy="392" r="48" fill="none" stroke="#C98A12" strokeWidth="10" />
+        />
+        <rect x="362" y="218" width="46" height="106" rx="23" fill="#5B50E8" />
+        <rect x="570" y="218" width="46" height="106" rx="23" fill="#5B50E8" />
+        <circle cx="588" cy="470" r="40" fill="#5B50E8" />
+        <circle cx="596" cy="462" r="38" fill="#F4B43F" />
+        <path
+          d="M592 434a30 30 0 0 1 28 46"
+          fill="none"
+          stroke="#5B50E8"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M452 578C494 632 594 640 634 550"
+          fill="none"
+          stroke="#5B50E8"
+          strokeWidth="28"
+          strokeLinecap="round"
+        />
       </g>
     </svg>
   );

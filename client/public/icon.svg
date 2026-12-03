@@ -1,30 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6A5CFF"/>
-      <stop offset="1" stop-color="#4636D6"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
-  <g transform="translate(-18 -14)">
-  <!-- calendar page -->
-  <rect x="100" y="132" width="284" height="268" rx="52" fill="#FFFFFF"/>
-  <path d="M100 184a52 52 0 0 1 52-52h180a52 52 0 0 1 52 52v28H100z" fill="#D6D2FB"/>
-  <rect x="164" y="98" width="30" height="72" rx="15" fill="#FFFFFF"/>
-  <rect x="290" y="98" width="30" height="72" rx="15" fill="#FFFFFF"/>
-  <!-- "31" -->
-  <g fill="none" stroke="#4B40D6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(236 304) scale(0.9) translate(-236 -304)">
-    <path d="M160 262c6-20 24-30 44-30 24 0 42 14 42 34 0 20-18 32-38 32 22 0 42 12 42 34 0 22-20 38-46 38-22 0-40-10-46-30"/>
-    <path d="M282 254l28-20v122"/>
-  </g>
-  <!-- coin -->
-  <circle cx="392" cy="392" r="78" fill="#F4B43F" stroke="#FFFFFF" stroke-width="16"/>
-  <circle cx="392" cy="392" r="48" fill="none" stroke="#C98A12" stroke-width="10"/>
-  <path d="M366 370a36 36 0 0 1 24-13" fill="none" stroke="#FFE7A8" stroke-width="10" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="232" fill="#FFFFFF"/>
+  <g transform="translate(512 512) scale(1.0) translate(-532 -511)">
+  <!-- back plate -->
+  <path d="M232 288L270 258H708V560L734 766L682 804H232Z" fill="#5B50E8"/>
+  <!-- header band -->
+  <path d="M300 288H680V374L300 402Z" fill="#F4B43F"/>
+  <!-- the page underneath, peeking out below the curl -->
+  <path d="M302 566C326 690 450 758 590 766H318Z" fill="#F4B43F"/>
+  <!-- curl underside -->
+  <path d="M600 694L832 686L722 704Z" fill="#5B50E8"/>
+  <!-- the page, curling up from the bottom right -->
+  <path d="M300 402L680 374C700 480 740 620 832 686L490 694C360 690 310 560 300 402Z" fill="#FFFFFF"/>
+  <path d="M680 374C700 480 740 620 832 686L490 694C360 690 310 560 300 402" fill="none" stroke="#5B50E8" stroke-width="28" stroke-linejoin="round"/>
+  <!-- rings -->
+  <rect x="362" y="218" width="46" height="106" rx="23" fill="#5B50E8"/>
+  <rect x="570" y="218" width="46" height="106" rx="23" fill="#5B50E8"/>
+  <!-- coin eye (the wink) -->
+  <circle cx="588" cy="470" r="40" fill="#5B50E8"/>
+  <circle cx="596" cy="462" r="38" fill="#F4B43F"/>
+  <path d="M592 434a30 30 0 0 1 28 46" fill="none" stroke="#5B50E8" stroke-width="9" stroke-linecap="round"/>
+  <!-- smile -->
+  <path d="M452 578C494 632 594 640 634 550" fill="none" stroke="#5B50E8" stroke-width="28" stroke-linecap="round"/>
   </g>
 </svg>
