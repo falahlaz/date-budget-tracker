@@ -163,7 +163,7 @@ export class AuthService {
     const user = await this.users.findById(userId);
 
     if (!user || !(await this.users.verifyPassword(user.passwordHash, currentPassword))) {
-      throw AppException.unauthorized('current password is incorrect');
+      throw AppException.invalidPassword('current password is incorrect');
     }
 
     await this.prisma.$transaction(async (tx) => {

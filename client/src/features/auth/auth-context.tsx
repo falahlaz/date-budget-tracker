@@ -17,6 +17,8 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (input: { displayName: string; email: string; password: string }) => Promise<void>;
   logout: () => Promise<void>;
+  /** Drops the session in this tab without asking the server: after the account is deleted. */
+  forgetSession: () => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -134,8 +136,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [signOutLocally]);
 
   const value = useMemo<AuthState>(
-    () => ({ user, status, login, register, logout }),
-    [user, status, login, register, logout],
+    () => ({ user, status, login, register, logout, forgetSession: signOutLocally }),
+    [user, status, login, register, logout, signOutLocally],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

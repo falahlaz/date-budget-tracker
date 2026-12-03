@@ -34,6 +34,11 @@ export class AppException extends HttpException {
     return new AppException('UNAUTHORIZED', message);
   }
 
+  /** A wrong current password, re-asked by an already signed-in user. See ERROR_CODES. */
+  static invalidPassword(message: string): AppException {
+    return new AppException('INVALID_PASSWORD', message);
+  }
+
   static payloadTooLarge(message: string): AppException {
     return new AppException('PAYLOAD_TOO_LARGE', message);
   }

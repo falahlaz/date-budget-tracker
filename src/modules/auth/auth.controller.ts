@@ -13,7 +13,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CookieOptions, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { AuthenticatedUser, CurrentUser } from '@/common/decorators/current-user.decorator';
 import { Public } from '@/common/decorators/public.decorator';
 import { Env } from '@/config/env.schema';
@@ -30,8 +30,9 @@ import {
   LoginThrottlerGuard,
 } from './guards/login-throttler.guard';
 import { PasswordResetService } from './password-reset.service';
+import { REFRESH_COOKIE, refreshCookieOptions } from './refresh-cookie';
 
-export const REFRESH_COOKIE = 'refresh_token';
+export { REFRESH_COOKIE } from './refresh-cookie';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -176,23 +177,7 @@ export class AuthController {
     };
   }
 
-  /**
-   * The refresh token is httpOnly so no script can read it, and scoped to /api/auth so it
-   * is only ever sent to the two endpoints that consume it.
-   *
-   * Secure defaults to on in production but stays overridable, because it is a property of
-   * how the app is *served*, not of NODE_ENV: a production build reached over plain HTTP
-   * (a LAN deploy with no TLS terminator) would have this cookie silently dropped by the
-   * browser, and the only visible symptom is that every reload lands back on /login.
-   */
-  private cookieOptions(): CookieOptions {
-    const explicitSecure = this.config.get('COOKIE_SECURE', { infer: true });
-
-    return {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: explicitSecure ?? this.config.get('NODE_ENV', { infer: true }) === 'production',
-      path: '/api/auth',
-    };
+  private cookieOptions() {
+    return refreshCookieOptions(this.config);
   }
 }

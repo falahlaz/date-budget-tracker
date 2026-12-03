@@ -9,10 +9,16 @@ import { HttpStatus } from '@nestjs/common';
  * PREMIUM_REQUIRED (402) is the foundation PRD's addition (docs/prd/fondasi-akun-premium.md
  * A.1): a feature that is Premium-only, or a quota that is used up. Its `details` name the
  * feature and the reason, so the client can show the right paywall.
+ *
+ * INVALID_PASSWORD (401) is a wrong *current* password on an endpoint that re-asks for it
+ * (change password, delete account). It is a 401 like any failed credential, but its own
+ * code tells the client that the session is fine: a plain UNAUTHORIZED makes the client
+ * refresh and then sign the user out, which is the wrong answer to a typo.
  */
 export const ERROR_CODES = {
   VALIDATION_ERROR: HttpStatus.UNPROCESSABLE_ENTITY,
   UNAUTHORIZED: HttpStatus.UNAUTHORIZED,
+  INVALID_PASSWORD: HttpStatus.UNAUTHORIZED,
   PREMIUM_REQUIRED: HttpStatus.PAYMENT_REQUIRED,
   FORBIDDEN: HttpStatus.FORBIDDEN,
   NOT_FOUND: HttpStatus.NOT_FOUND,
@@ -26,7 +32,10 @@ export const ERROR_CODES = {
 export type ErrorCode = keyof typeof ERROR_CODES;
 
 const STATUS_TO_CODE = new Map<number, ErrorCode>(
-  (Object.entries(ERROR_CODES) as [ErrorCode, number][]).map(([code, status]) => [status, code]),
+  (Object.entries(ERROR_CODES) as [ErrorCode, number][])
+    // A bare 401 is UNAUTHORIZED; INVALID_PASSWORD is only ever thrown by name.
+    .filter(([code]) => code !== 'INVALID_PASSWORD')
+    .map(([code, status]) => [status, code]),
 );
 
 /** Maps an HTTP status onto the PRD's error code, defaulting to INTERNAL_ERROR. */

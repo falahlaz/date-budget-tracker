@@ -10,6 +10,7 @@ import { LoadingBlock } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/input';
 import { SectionHead, Segmented } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
+import { DataAccountSection } from '@/features/account/data-account-section';
 import { useAuth } from '@/features/auth/auth-context';
 import { PlanBadge } from '@/features/premium/plan-badge';
 import { WALLET_TYPE_LABELS } from '@/features/wallets/wallet-type';
@@ -184,6 +185,8 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <DataAccountSection />
+
       <p className="text-center text-xs text-ink-3">Tanggal Tua v{APP_VERSION}</p>
 
       <Sheet
@@ -236,7 +239,13 @@ function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
       toast.success('Password diganti. Masuk lagi ya.');
       await logout();
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'Gagal mengganti password');
+      toast.error(
+        error instanceof ApiError && error.isInvalidPassword
+          ? 'Password sekarang salah.'
+          : error instanceof ApiError
+            ? error.message
+            : 'Gagal mengganti password',
+      );
     } finally {
       setSubmitting(false);
     }
