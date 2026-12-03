@@ -47,7 +47,7 @@ SET @dup_categories := (
     ) `duplicates`
 );
 SET @guard := IF(@dup_categories > 0,
-    'SELECT 1 FROM `REFUSING_TO_ROLL_BACK__categories_share_a_name_across_wallet_types`',
+    'SELECT 1 FROM `REFUSING_TO_ROLL_BACK__category_names_clash_across_types`',
     'DO 1');
 PREPARE guard_stmt FROM @guard;
 EXECUTE guard_stmt;
