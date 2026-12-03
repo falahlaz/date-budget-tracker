@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { ButterCard, Card } from '@/components/ui/card';
 import { EmptyState, ErrorState, LoadingBlock, Meter, Skeleton } from '@/components/ui/feedback';
-import { Money, MoneyHero, TONE_FILL, toneFor } from '@/components/ui/money';
+import { HideAmountsToggle, Money, MoneyHero, TONE_FILL, toneFor } from '@/components/ui/money';
 import { BillsHomeCard } from '@/features/bills/bills-home-card';
 import { LoansHomeCard } from '@/features/loans/loans-home-card';
 import { SectionHead, SectionLink } from '@/components/ui/section';
@@ -95,8 +95,11 @@ function Hero({ today, week }: { today: TodayReport; week: WeekReport }) {
 
   return (
     <section className="mb-7">
-      <div className="label-micro mb-2">
-        {isWeekend ? `Sisa jatah weekend W${week.weekIndex}` : 'Sisa hari ini'}
+      <div className="mb-2 flex items-center gap-2">
+        <span className="label-micro">
+          {isWeekend ? `Sisa jatah weekend W${week.weekIndex}` : 'Sisa hari ini'}
+        </span>
+        <HideAmountsToggle />
       </div>
 
       <MoneyHero amount={value} tone={tone} />

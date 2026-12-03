@@ -2,8 +2,6 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   CalendarDays,
-  Eye,
-  EyeOff,
   Home,
   Moon,
   PieChart,
@@ -17,7 +15,6 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useActiveWalletType } from '@/features/wallets/wallet-context';
 import { WalletSwitcher } from '@/features/wallets/wallet-switcher';
 import { cn } from '@/lib/cn';
-import { useHideAmounts } from '@/lib/privacy';
 import { useTheme } from '@/lib/theme';
 import type { WalletType } from '@/types/api';
 
@@ -227,24 +224,9 @@ export function PageHeader({
 export function HeaderChrome() {
   const { resolved, setTheme } = useTheme();
   const next = resolved === 'dark' ? 'light' : 'dark';
-  const amounts = useHideAmounts();
 
   return (
     <>
-      <button
-        type="button"
-        onClick={amounts.toggle}
-        aria-label={amounts.hidden ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
-        aria-pressed={amounts.hidden}
-        className={ICON_BUTTON}
-      >
-        {amounts.hidden ? (
-          <EyeOff className="h-5 w-5" aria-hidden />
-        ) : (
-          <Eye className="h-5 w-5" aria-hidden />
-        )}
-      </button>
-
       <button
         type="button"
         // Flips against what is on screen rather than against the stored preference, so a

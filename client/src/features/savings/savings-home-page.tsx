@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState, ErrorState, LoadingBlock, Meter, Skeleton } from '@/components/ui/feedback';
-import { MoneyHero } from '@/components/ui/money';
+import { HideAmountsToggle, MoneyHero } from '@/components/ui/money';
 import { BillsHomeCard } from '@/features/bills/bills-home-card';
 import { LoansHomeCard } from '@/features/loans/loans-home-card';
 import { SectionHead } from '@/components/ui/section';
@@ -94,7 +94,10 @@ export function SavingsHomePage() {
 function Hero({ goal }: { goal: GoalWithReport }) {
   return (
     <section className="mb-7">
-      <div className="label-micro mb-2">Saldo tabungan</div>
+      <div className="mb-2 flex items-center gap-2">
+        <span className="label-micro">Saldo tabungan</span>
+        <HideAmountsToggle />
+      </div>
 
       <MoneyHero amount={goal.balance} tone={goal.achieved ? 'safe' : 'neutral'} />
 
