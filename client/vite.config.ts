@@ -20,7 +20,7 @@ export default defineConfig({
      */
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-32.png', 'apple-touch-icon.png', 'icon.svg'],
+      includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon.svg'],
       manifest: {
         name: 'Tanggal Tua — Budget Tracker',
         short_name: 'Tanggal Tua',
