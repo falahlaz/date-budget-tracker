@@ -4,7 +4,9 @@ import { join, sep } from 'node:path';
 import { ClockModule } from './common/clock/clock.module';
 import { ConfigModule } from './config/config.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { AccountModule } from './modules/account/account.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { EntitlementsModule } from './modules/entitlements/entitlements.module';
 import { BillsModule } from './modules/bills/bills.module';
 import { BudgetsModule } from './modules/budgets/budgets.module';
 import { CategoriesModule } from './modules/categories/categories.module';
@@ -24,6 +26,7 @@ import { WalletsModule } from './modules/wallets/wallets.module';
     ConfigModule,
     ClockModule,
     PrismaModule,
+    EntitlementsModule,
     // The built SPA lives next to the compiled server output. Anything under /api is
     // excluded so the static handler never shadows a controller; everything else falls
     // back to index.html so deep links like /month or /expenses/12 survive a refresh.
@@ -46,6 +49,7 @@ import { WalletsModule } from './modules/wallets/wallets.module';
       },
     }),
     AuthModule,
+    AccountModule,
     UsersModule,
     CategoriesModule,
     WalletsModule,

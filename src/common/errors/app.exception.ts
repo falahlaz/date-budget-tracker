@@ -42,6 +42,21 @@ export class AppException extends HttpException {
     return new AppException('UNSUPPORTED_MEDIA_TYPE', message);
   }
 
+  /**
+   * 402: the feature is Premium-only, or its free quota is used up. `details` always carries
+   * `feature` and `reason`, in that order, so a client can pick the paywall to show.
+   */
+  static premiumRequired(
+    feature: string,
+    reason: 'NOT_PREMIUM' | 'QUOTA_EXCEEDED',
+    message: string,
+  ): AppException {
+    return new AppException('PREMIUM_REQUIRED', message, [
+      { field: 'feature', constraint: feature },
+      { field: 'reason', constraint: reason },
+    ]);
+  }
+
   static tooManyRequests(message: string): AppException {
     return new AppException('TOO_MANY_REQUESTS', message);
   }

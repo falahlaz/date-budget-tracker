@@ -5,10 +5,15 @@ import { HttpStatus } from '@nestjs/common';
  *
  * TOO_MANY_REQUESTS is not spelled out in the PRD's list but 8.2 mandates a 429 for the
  * login rate limit, so it belongs here rather than falling through to INTERNAL_ERROR.
+ *
+ * PREMIUM_REQUIRED (402) is the foundation PRD's addition (docs/prd/fondasi-akun-premium.md
+ * A.1): a feature that is Premium-only, or a quota that is used up. Its `details` name the
+ * feature and the reason, so the client can show the right paywall.
  */
 export const ERROR_CODES = {
   VALIDATION_ERROR: HttpStatus.UNPROCESSABLE_ENTITY,
   UNAUTHORIZED: HttpStatus.UNAUTHORIZED,
+  PREMIUM_REQUIRED: HttpStatus.PAYMENT_REQUIRED,
   FORBIDDEN: HttpStatus.FORBIDDEN,
   NOT_FOUND: HttpStatus.NOT_FOUND,
   CONFLICT: HttpStatus.CONFLICT,

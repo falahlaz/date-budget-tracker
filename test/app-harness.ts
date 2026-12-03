@@ -16,6 +16,8 @@ export interface Harness {
   auth: string;
   userId: number;
   http: () => request.Agent;
+  /** The pinned clock, when the harness was created with `today`. */
+  clock?: FixedClock;
   close: () => Promise<void>;
 }
 
@@ -28,23 +30,41 @@ export interface Harness {
  * the future (PRD 6.9). Pinning the clock is the only way to have both: the fixture keeps
  * its calendar, and the future-date rule stays switched on rather than being worked around.
  */
-class FixedClock {
-  constructor(private readonly fixed: string) {}
+export class FixedClock {
+  private current: Date;
+
+  constructor(today: string) {
+    this.current = FixedClock.noonOf(today);
+  }
+
+  private static noonOf(today: string): Date {
+    return new Date(`${today}T12:00:00+07:00`);
+  }
 
   get timeZone(): string {
     return 'Asia/Jakarta';
   }
 
   now(): Date {
-    return new Date(`${this.fixed}T12:00:00+07:00`);
+    return new Date(this.current);
   }
 
   today(): string {
-    return this.fixed;
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(this.current);
   }
 
   currentPeriod(): string {
-    return this.fixed.slice(0, 7);
+    return this.today().slice(0, 7);
+  }
+
+  /** Moves the pinned clock to noon WIB on another day, for tests that cross a boundary. */
+  setToday(today: string): void {
+    this.current = FixedClock.noonOf(today);
+  }
+
+  /** Moves the pinned clock forward, for expiry tests that need minutes rather than days. */
+  advance(milliseconds: number): void {
+    this.current = new Date(this.current.getTime() + milliseconds);
   }
 }
 
@@ -66,8 +86,10 @@ export async function createHarness(
 ): Promise<Harness> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
 
-  if (options.today) {
-    builder.overrideProvider(ClockService).useValue(new FixedClock(options.today));
+  const clock = options.today ? new FixedClock(options.today) : undefined;
+
+  if (clock) {
+    builder.overrideProvider(ClockService).useValue(clock);
   }
 
   const moduleRef = await builder.compile();
@@ -101,6 +123,7 @@ export async function createHarness(
     auth,
     userId: user.id,
     http: () => request(app.getHttpServer()),
+    clock,
     close: async () => {
       await resetDatabase(prisma);
       await app.close();

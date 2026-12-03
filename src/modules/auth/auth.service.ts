@@ -7,6 +7,8 @@ import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
 import { AppException } from '@/common/errors';
 import { parseDurationSeconds } from '@/common/utils/duration';
 import { Env } from '@/config/env.schema';
+import { EntitlementsService } from '@/modules/entitlements/entitlements.service';
+import { Plan } from '@/modules/entitlements/plan';
 import { PrismaService } from '@/prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 
@@ -15,11 +17,20 @@ export interface AccessTokenPayload {
   email: string;
 }
 
+/** The user as the client sees it: never the hash, and with the plan already derived. */
+export interface PublicUser {
+  id: number;
+  email: string;
+  displayName: string;
+  plan: Plan;
+  premiumUntil: string | null;
+}
+
 export interface LoginResult {
   accessToken: string;
   expiresIn: number;
   refreshToken: string;
-  user: AuthenticatedUser;
+  user: PublicUser;
 }
 
 /** Refresh tokens are stored only as a SHA-256 digest, never in the clear (PRD 8.2). */
@@ -36,7 +47,24 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService<Env, true>,
+    private readonly entitlements: EntitlementsService,
   ) {}
+
+  toPublicUser(
+    user: Pick<AuthenticatedUser, 'id' | 'email' | 'displayName' | 'premiumUntil'>,
+  ): PublicUser {
+    return {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      plan: this.entitlements.planOf(user),
+      premiumUntil: user.premiumUntil?.toISOString() ?? null,
+    };
+  }
+
+  get premiumContactUrl(): string | null {
+    return this.config.get('PREMIUM_CONTACT_URL', { infer: true }) ?? null;
+  }
 
   get accessTokenTtlSeconds(): number {
     return parseDurationSeconds(this.config.get('JWT_ACCESS_TTL', { infer: true }));
@@ -170,7 +198,7 @@ export class AuthService {
       accessToken: await this.jwt.signAsync(payload, { expiresIn }),
       expiresIn,
       refreshToken: rawRefreshToken,
-      user: { id: user.id, email: user.email, displayName: user.displayName },
+      user: this.toPublicUser(user),
     };
   }
 }

@@ -41,6 +41,17 @@ export const envSchema = z.object({
     .default('false')
     .transform((value) => value === 'true'),
 
+  /**
+   * Where "Hubungi kami untuk Premium" leads until a payment gateway exists -- a wa.me link,
+   * a form, a mailto:. Unset means the paywall says Premium is coming soon.
+   */
+  PREMIUM_CONTACT_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .pipe(z.string().url().optional()),
+
   STORAGE_DRIVER: z.enum(['local']).default('local'),
   STORAGE_ROOT: z.string().min(1).default('./storage'),
 

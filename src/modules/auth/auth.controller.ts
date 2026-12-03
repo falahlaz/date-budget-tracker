@@ -16,7 +16,7 @@ import { CookieOptions, Request, Response } from 'express';
 import { AuthenticatedUser, CurrentUser } from '@/common/decorators/current-user.decorator';
 import { Public } from '@/common/decorators/public.decorator';
 import { Env } from '@/config/env.schema';
-import { AuthService, LoginResult } from './auth.service';
+import { AuthService, LoginResult, PublicUser } from './auth.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -56,8 +56,11 @@ export class AuthController {
   @Public()
   @Get('config')
   @ApiOperation({ summary: 'Public auth settings (whether sign-up is open)' })
-  publicConfig(): { registrationEnabled: boolean } {
-    return { registrationEnabled: this.auth.registrationEnabled };
+  publicConfig(): { registrationEnabled: boolean; premiumContactUrl: string | null } {
+    return {
+      registrationEnabled: this.auth.registrationEnabled,
+      premiumContactUrl: this.auth.premiumContactUrl,
+    };
   }
 
   /** Shares the login throttle: both are unauthenticated writes worth rate-limiting. */
@@ -100,9 +103,9 @@ export class AuthController {
   }
 
   @Get('me')
-  @ApiOperation({ summary: 'The signed-in user' })
-  me(@CurrentUser() user: AuthenticatedUser): AuthenticatedUser {
-    return user;
+  @ApiOperation({ summary: 'The signed-in user, with their plan' })
+  me(@CurrentUser() user: AuthenticatedUser): PublicUser {
+    return this.auth.toPublicUser(user);
   }
 
   @Post('change-password')
