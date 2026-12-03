@@ -11,6 +11,7 @@ import { SectionHead, SectionLink } from '@/components/ui/section';
 import { useExpenses } from '@/features/expenses/hooks';
 import { ExpenseRow } from '@/features/expenses/expense-row';
 import { cn } from '@/lib/cn';
+import { useHideAmounts } from '@/lib/privacy';
 import { formatDateLong, formatPeriodLong, formatRupiah, formatWeekdayShort } from '@/lib/format';
 import type { DayRow, TodayReport, WeekReport } from '@/types/api';
 import { useCurrentWeekReport, useTodayReport } from './hooks';
@@ -193,6 +194,7 @@ function DayCell({ day }: { day: DayRow }) {
   const isWeekend = day.dayType === 'WEEKEND';
   const tone = toneFor(day.remaining, day.dayBudget);
   const spentNothing = day.spent === 0;
+  const { hidden } = useHideAmounts();
 
   return (
     <div
@@ -213,7 +215,13 @@ function DayCell({ day }: { day: DayRow }) {
           spentNothing ? 'text-ink-3' : day.isToday ? 'text-ink' : 'text-ink-2',
         )}
       >
-        {spentNothing ? '—' : day.spent < 1000 ? '<1' : Math.round(day.spent / 1000)}
+        {hidden
+          ? '•••'
+          : spentNothing
+            ? '—'
+            : day.spent < 1000
+              ? '<1'
+              : Math.round(day.spent / 1000)}
       </span>
       <Meter
         value={day.spent}
