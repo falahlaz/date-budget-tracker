@@ -106,7 +106,7 @@ export function GoalSheet({
         </Field>
 
         <Field label="Target nominal" required>
-          <div className="flex items-baseline gap-2 border-b-2 border-pos pb-2">
+          <div className="flex items-baseline gap-2 rounded-2xl border-2 border-pos bg-surface-2/50 px-4 py-3.5">
             <span className="font-mono text-[13px] font-medium text-ink-3">Rp</span>
             <Input
               inputMode="numeric"
@@ -114,7 +114,7 @@ export function GoalSheet({
               aria-label="Target nominal"
               value={targetText}
               onChange={(event) => setTargetText(formatAmountInput(event.target.value))}
-              className="amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[28px] focus:border-0"
+              className="amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[28px] shadow-none hover:border-0 focus:border-0 focus:bg-transparent focus:shadow-none focus-visible:outline-none"
             />
           </div>
         </Field>

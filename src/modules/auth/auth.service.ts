@@ -62,6 +62,27 @@ export class AuthService {
     return user;
   }
 
+  get registrationEnabled(): boolean {
+    return this.config.get('ALLOW_REGISTRATION', { infer: true });
+  }
+
+  /**
+   * Self-service sign-up: creates the user with their default wallet and categories (the
+   * same seed the CLI uses) and signs them straight in.
+   */
+  async register(
+    input: { email: string; password: string; displayName: string },
+    userAgent?: string,
+  ): Promise<LoginResult> {
+    if (!this.registrationEnabled) {
+      throw AppException.forbidden('registration is disabled on this server');
+    }
+
+    const user = await this.users.createUser(input);
+    this.logger.log(`registered user #${user.id}`);
+    return this.issueSession(user, userAgent);
+  }
+
   async login(email: string, password: string, userAgent?: string): Promise<LoginResult> {
     const user = await this.validateCredentials(email, password);
     return this.issueSession(user, userAgent);

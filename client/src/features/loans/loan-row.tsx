@@ -1,4 +1,6 @@
+import { HandCoins } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CategoryIcon } from '@/components/ui/category-icon';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { formatDayShort, formatRupiah } from '@/lib/format';
@@ -12,11 +14,11 @@ const TONE_TEXT: Record<LoanTone, string> = {
   idle: 'text-ink-3',
 };
 
-const TONE_DOT: Record<LoanTone, string> = {
-  over: 'bg-neg',
-  warn: 'bg-warn',
-  ok: 'bg-pos',
-  idle: 'bg-line-strong',
+const TONE_COLOR: Record<LoanTone, string> = {
+  over: 'var(--neg)',
+  warn: 'var(--warn)',
+  ok: 'var(--pos)',
+  idle: 'var(--text-3)',
 };
 
 /**
@@ -32,23 +34,23 @@ export function LoanRow({ loan, onRepay }: { loan: Loan; onRepay?: (loan: Loan) 
       <Link
         to={`/loans/${loan.id}`}
         data-tap
-        className="-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-sm px-2 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
+        className="-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
       >
-        <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-full', TONE_DOT[status.tone])} />
+        <CategoryIcon icon={null} color={TONE_COLOR[status.tone]} fallback={HandCoins} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
-            <span className="truncate text-sm font-medium text-ink">{loan.borrowerName}</span>
-            <span className="tabular ml-auto shrink-0 font-mono text-[13px] font-medium text-ink">
+            <span className="truncate text-[15px] font-semibold text-ink">{loan.borrowerName}</span>
+            <span className="tabular ml-auto shrink-0 text-[15px] font-bold text-ink">
               {formatRupiah(loan.status === 'SETTLED' ? loan.amount : loan.remaining)}
             </span>
           </span>
-          <span className="mt-0.5 block truncate text-[11.5px] text-ink-3">
+          <span className="mt-0.5 block truncate text-xs text-ink-3">
             {formatDayShort(loan.lentOn)} · dari {loan.walletName}
             {loan.repaidAmount > 0 && loan.status !== 'SETTLED'
               ? ` · dari ${formatRupiah(loan.amount)}`
               : ''}
           </span>
-          <span className={cn('mt-0.5 block truncate text-[11.5px] font-medium', TONE_TEXT[status.tone])}>
+          <span className={cn('mt-0.5 block truncate text-xs font-medium', TONE_TEXT[status.tone])}>
             {status.text}
           </span>
         </span>
@@ -58,7 +60,7 @@ export function LoanRow({ loan, onRepay }: { loan: Loan; onRepay?: (loan: Loan) 
         <Button
           size="md"
           variant={loan.status === 'OVERDUE' ? 'primary' : 'secondary'}
-          className="h-9 shrink-0 px-3 text-[13px]"
+          className="h-9 min-h-0 shrink-0 px-4 text-[13px]"
           onClick={() => onRepay(loan)}
         >
           Tagih

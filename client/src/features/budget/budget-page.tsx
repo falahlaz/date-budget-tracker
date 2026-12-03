@@ -70,7 +70,7 @@ export function BudgetPage() {
 
       <Card className="mb-7">
         <Field label={`Budget ${formatPeriodLong(period)}`} required>
-          <div className="flex items-baseline gap-2 border-b-2 border-accent pb-3">
+          <div className="flex items-baseline gap-2 rounded-2xl border-2 border-accent bg-surface-2/50 px-4 py-3.5">
             <span className="font-mono text-[13px] font-medium text-ink-3">Rp</span>
             <Input
               inputMode="numeric"
@@ -78,7 +78,7 @@ export function BudgetPage() {
               value={amountText}
               onChange={(event) => setAmountText(formatAmountInput(event.target.value))}
               className={cn(
-                'amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[32px] focus:border-0',
+                'amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[32px] shadow-none hover:border-0 focus:border-0 focus:bg-transparent focus:shadow-none focus-visible:outline-none',
                 amountText === '' && 'text-ink-3',
               )}
             />
@@ -132,7 +132,7 @@ export function BudgetPage() {
                       key={heading}
                       scope="col"
                       className={cn(
-                        'py-2.5 pr-2 text-[9.5px] font-medium tracking-[0.1em] text-ink-3 uppercase',
+                        'py-2.5 pr-2 text-[11px] font-medium text-ink-3',
                         index === 0 && 'pl-0 text-left',
                         index === 3 && 'pr-0',
                       )}

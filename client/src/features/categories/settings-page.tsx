@@ -1,7 +1,10 @@
-import { Archive, LogOut, Plus } from 'lucide-react';
+import { Archive, CalendarClock, ChevronRight, HandCoins, LogOut, Plus, Target, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { PageHeader } from '@/components/app-shell';
+import { Avatar, PageHeader } from '@/components/app-shell';
+import { Card } from '@/components/ui/card';
+import { CategoryIcon } from '@/components/ui/category-icon';
 import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/input';
@@ -68,9 +71,27 @@ export function SettingsPage() {
 
   return (
     <>
-      {/* The email goes in the subtitle, not the eyebrow: the eyebrow is a mono micro
-          label and uppercases what it is given, which mangles an address. */}
-      <PageHeader title="Pengaturan" subtitle={user?.email} chrome={false} />
+      <PageHeader title="Pengaturan" chrome={false} />
+
+      {user ? (
+        <Card className="mb-6 flex items-center gap-4">
+          <Avatar name={user.displayName} className="h-14 w-14 text-lg" />
+          <div className="min-w-0">
+            <div className="truncate text-lg font-bold text-ink">{user.displayName}</div>
+            <div className="truncate text-sm text-ink-3">{user.email}</div>
+          </div>
+        </Card>
+      ) : null}
+
+      {/* Bills and loans belong to the user, not to a wallet, so they have no tab of their
+          own on a phone. Without these rows the only way in was a card halfway down Home. */}
+      <section className="mb-7 lg:hidden">
+        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line/70 bg-surface shadow-sm">
+          <MenuLink to="/bills" icon={CalendarClock} color="var(--accent)" label="Tagihan" hint="Cicilan, langganan, utilitas" />
+          <MenuLink to="/loans" icon={HandCoins} color="var(--warn)" label="Piutang" hint="Uang yang lagi dipinjem orang" />
+          <MenuLink to="/budget" icon={Target} color="var(--pos)" label="Budget bulanan" hint="Atur jatah per bulan" />
+        </ul>
+      </section>
 
       <section className="mb-7">
         <SectionHead
@@ -84,7 +105,7 @@ export function SettingsPage() {
             />
           }
         />
-        <p className="text-[11.5px] text-ink-3">
+        <p className="text-xs text-ink-3">
           {preference === 'system'
             ? `Ikut setelan perangkat — sekarang ${resolved === 'dark' ? 'gelap' : 'terang'}.`
             : 'Pilihan ini menang atas setelan perangkat.'}
@@ -108,7 +129,7 @@ export function SettingsPage() {
             </div>
           }
         />
-        <p className="mb-2 text-[11.5px] text-ink-3">
+        <p className="mb-2 text-xs text-ink-3">
           {scope === 'SAVINGS'
             ? 'Kategori buat alasan penarikan tabungan. Terpisah dari kategori pengeluaran.'
             : 'Kategori yang diarsip ga muncul lagi pas nyatat, tapi pengeluaran lama tetap kebaca.'}
@@ -117,15 +138,11 @@ export function SettingsPage() {
         {categories.isLoading ? (
           <LoadingBlock />
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line rounded-lg border border-line/70 bg-surface px-4 shadow-sm">
             {(categories.data ?? []).map((category) => (
               <li key={category.id} className="flex items-center gap-3 py-2">
-                <span
-                  aria-hidden
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: category.color }}
-                />
-                <span className="flex-1 text-sm text-ink">{category.name}</span>
+                <CategoryIcon icon={category.icon} color={category.color} size="sm" />
+                <span className="flex-1 text-[15px] font-medium text-ink">{category.name}</span>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -149,14 +166,14 @@ export function SettingsPage() {
           <Button variant="secondary" onClick={() => setChangingPassword(true)}>
             Ganti password
           </Button>
-          <Button variant="ghost" onClick={() => void logout()}>
+          <Button variant="ghost" className="text-neg" onClick={() => void logout()}>
             <LogOut className="h-4 w-4" />
             Keluar
           </Button>
         </div>
       </section>
 
-      <p className="label-micro text-center">budget-tracker v{APP_VERSION}</p>
+      <p className="text-center text-xs text-ink-3">Tanggal Tua v{APP_VERSION}</p>
 
       <Sheet
         open={adding}
@@ -239,5 +256,32 @@ function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
         </Button>
       </div>
     </Sheet>
+  );
+}
+
+function MenuLink({
+  to,
+  icon,
+  color,
+  label,
+  hint,
+}: {
+  to: string;
+  icon: LucideIcon;
+  color: string;
+  label: string;
+  hint: string;
+}) {
+  return (
+    <li>
+      <Link to={to} data-tap className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2">
+        <CategoryIcon icon={null} color={color} fallback={icon} size="sm" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-ink">{label}</span>
+          <span className="block truncate text-xs text-ink-3">{hint}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
+      </Link>
+    </li>
   );
 }

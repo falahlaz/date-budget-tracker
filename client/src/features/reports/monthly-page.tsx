@@ -103,13 +103,13 @@ function SummaryCard({ report, period }: { report: MonthReport; period: string }
     <Card className="mb-7">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="label-micro mb-1.5 text-[10px] tracking-[0.14em]">Sisa bulan ini</div>
+          <div className="label-micro mb-1.5 text-[11px]">Sisa bulan ini</div>
           <p className="amount-display text-[32px]">
             <Money amount={report.spendableRemaining} showOverBadge={false} />
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <div className="label-micro mb-1.5 text-[10px] tracking-[0.14em]">Terpakai</div>
+          <div className="label-micro mb-1.5 text-[11px]">Terpakai</div>
           <p className="tabular font-mono text-sm font-medium text-ink">
             {formatRupiah(report.totalSpent)}
           </p>
@@ -201,7 +201,7 @@ function WeeklyTable({ report }: { report: MonthReport }) {
                     key={heading}
                     scope="col"
                     className={cn(
-                      'py-2.5 pr-2 text-[9.5px] font-medium tracking-[0.1em] text-ink-3 uppercase',
+                      'py-2.5 pr-2 text-[11px] font-medium text-ink-3',
                       index === 0 ? 'pr-2 pl-0 text-left' : null,
                       index === 6 ? 'pr-0' : null,
                     )}
@@ -226,7 +226,7 @@ function WeeklyTable({ report }: { report: MonthReport }) {
                   className="rounded-l-xs py-2.5 pr-2 text-left font-medium text-ink"
                 >
                   W{week.weekIndex}
-                  <span className="block text-[9px] font-normal text-ink-3">
+                  <span className="block text-[11px] font-normal text-ink-3">
                     {formatDayShort(week.startDate)}–{formatDayShort(week.endDate)}
                   </span>
                 </th>
@@ -384,7 +384,7 @@ function CategoryDonut({ report, period }: { report: MonthReport; period: string
                   <span className="tabular block font-mono text-[11.5px] text-ink">
                     {formatCompactRupiah(slice.amount)}
                   </span>
-                  <span className="tabular block font-mono text-[10.5px] text-ink-3">
+                  <span className="tabular block font-mono text-xs text-ink-3">
                     {Math.round(slice.share * 100)}%
                   </span>
                 </span>
@@ -548,7 +548,7 @@ function MerchantRanking({ report, period }: { report: MonthReport; period: stri
                 <span className="tabular block font-mono text-[13px] font-medium text-ink">
                   {formatRupiah(sortBy === 'amount' ? row.amount : row.avgAmount)}
                 </span>
-                <span className="tabular block font-mono text-[10px] text-ink-3">
+                <span className="tabular block font-mono text-[11px] text-ink-3">
                   {sortBy === 'amount'
                     ? `${formatRupiah(row.avgAmount)}/kunjungan`
                     : `total ${formatRupiah(row.amount)}`}

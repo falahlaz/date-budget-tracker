@@ -15,6 +15,7 @@ interface AuthState {
   user: AuthUser | null;
   status: 'loading' | 'authenticated' | 'anonymous';
   login: (email: string, password: string) => Promise<void>;
+  register: (input: { displayName: string; email: string; password: string }) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -99,15 +100,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => clearTimer, [clearTimer]);
 
-  const login = useCallback(
-    async (email: string, password: string) => {
-      const result = await api.post<LoginResponse>('/auth/login', { email, password });
+  const startSession = useCallback(
+    (result: LoginResponse) => {
       setAccessToken(result.accessToken);
       setUser(result.user);
       setStatus('authenticated');
       scheduleRefresh(result.expiresIn);
     },
     [scheduleRefresh],
+  );
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      startSession(await api.post<LoginResponse>('/auth/login', { email, password }));
+    },
+    [startSession],
+  );
+
+  /** Sign-up answers with a session, exactly like login, so the user lands signed in. */
+  const register = useCallback(
+    async (input: { displayName: string; email: string; password: string }) => {
+      startSession(await api.post<LoginResponse>('/auth/register', input));
+    },
+    [startSession],
   );
 
   const logout = useCallback(async () => {
@@ -119,8 +134,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [signOutLocally]);
 
   const value = useMemo<AuthState>(
-    () => ({ user, status, login, logout }),
-    [user, status, login, logout],
+    () => ({ user, status, login, register, logout }),
+    [user, status, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

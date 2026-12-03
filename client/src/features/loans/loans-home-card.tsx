@@ -41,7 +41,7 @@ export function LoansHomeCard() {
         <button
           type="button"
           onClick={() => ((data?.items.length ?? 0) > 0 ? navigate('/loans') : setCreating(true))}
-          className="flex w-full items-center gap-3 rounded-lg border border-dashed border-line px-4 py-3.5 text-left text-[13px] text-ink-2 transition-colors hover:border-line-strong"
+          className="flex w-full items-center gap-3 rounded-lg border border-dashed border-line-strong bg-surface/50 px-4 py-4 text-left text-[13px] text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft"
         >
           <HandCoins className="h-5 w-5 shrink-0 text-ink-3" aria-hidden />
           <span className="flex-1">
@@ -49,7 +49,7 @@ export function LoansHomeCard() {
               ? 'Nggak ada yang ngutang ke lo sekarang ✓'
               : 'Ada yang minjem duit? Catat di sini biar gampang nagih.'}
           </span>
-          <span className="font-medium text-accent-ink">
+          <span className="font-semibold text-accent-ink">
             {(data?.items.length ?? 0) > 0 ? 'Lihat' : 'Catat'}
           </span>
         </button>
@@ -67,7 +67,7 @@ export function LoansHomeCard() {
         action={<SectionLink onClick={() => navigate('/loans')}>Semua</SectionLink>}
       />
 
-      <Card className="px-4 py-3">
+      <Card className="px-4 py-4">
         <p className="border-b border-line pb-3 text-[13px] text-ink-2">
           Masih di luar{' '}
           <b className="tabular font-semibold text-ink">{formatRupiah(summary.outstandingTotal)}</b>
@@ -86,7 +86,7 @@ export function LoansHomeCard() {
           <button
             type="button"
             onClick={() => navigate('/loans')}
-            className="w-full border-t border-line pt-3 text-center text-xs font-medium text-accent-ink"
+            className="w-full border-t border-line pt-3 text-center text-xs font-semibold text-accent-ink"
           >
             +{open.length - SHOWN} pinjaman lagi
           </button>

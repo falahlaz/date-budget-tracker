@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * budget-tracker — "Periwinkle & Butter"
+ * Tanggal Tua — "Iris & Sunshine"
  *
  * The theme is three layers on purpose:
  *
@@ -10,84 +10,67 @@
  *   3. :root[data-theme="dark"]       -> ...unless the user picked a side
  *
  * Layer 2 is guarded with :not([data-theme="light"]) so that a user who explicitly
- * chose light keeps it on an OS set to dark. Without that guard the toggle only works
- * one way, which is the classic dark-mode bug.
+ * chose light keeps it on an OS set to dark.
  *
- * Every colour MUST have a definition in :root. A colour defined only inside the media
- * query or the [data-theme] block never applies when the root is unstamped (the
- * "system" setting), and the page renders theme A's text on theme B's ground.
- *
- * @theme below maps these to Tailwind utilities *by reference* (--color-bg: var(--bg)),
- * never by value. Tailwind emits that mapping once on :root, so the indirection is what
- * lets a [data-theme] swap reach every utility without recompiling anything.
+ * Every colour MUST have a definition in :root. @theme below maps these to Tailwind
+ * utilities *by reference*, so a [data-theme] swap reaches every utility at runtime.
  */
 
 :root {
   /* --- ground & surfaces --- */
-  --bg:            #f5f6fb;   /* a neutral biased blue-violet, not plain slate */
+  --bg:            #f4f5fa;
   --surface:       #ffffff;
-  --surface-2:     #edeef7;   /* recessed: meter tracks, chips, keypad */
-  --surface-3:     #e3e5f2;
-  --border:        #e1e3f0;
-  --border-strong: #cbcee3;
+  --surface-2:     #f0f1f8;   /* recessed: meter tracks, chips, keypad */
+  --surface-3:     #e5e7f1;
+  --border:        #e8e9f2;
+  --border-strong: #d3d6e6;
 
   /* --- ink --- */
-  --text:          #262838;
-  --text-2:        #5d6079;
-  --text-3:        #8a8da6;   /* micro labels and empty states */
+  --text:          #17182b;
+  --text-2:        #5a5d78;
+  --text-3:        #8e91ab;
 
-  /* --- accent: periwinkle. One primary action per screen, no more. --- */
-  --accent:        #5c63c4;
-  --accent-ink:    #4a50b0;   /* the accent used *as text* on a surface */
-  --accent-on:     #ffffff;   /* text laid *on* the accent fill */
-  --accent-soft:   #e9eafa;
-  --accent-line:   #c9ccee;
+  /* --- accent: iris violet. One primary action per screen. --- */
+  --accent:        #5b50e8;
+  --accent-ink:    #4b40d6;
+  --accent-on:     #ffffff;
+  --accent-soft:   #efeefe;
+  --accent-line:   #d6d2fb;
+  /* The hero card gradient. Two stops of the same hue so text stays legible on both ends. */
+  --hero-from:     #6a5cff;
+  --hero-to:       #4636d6;
 
-  /* --- secondary: butter. ONLY ever marks a weekend. --- */
-  --butter:        #e0b65c;
-  --butter-ink:    #7e6113;
-  --butter-soft:   #fbf2de;
-  --butter-line:   #eedcb0;
+  /* --- secondary: sunshine. ONLY ever marks a weekend. --- */
+  --butter:        #f4b43f;
+  --butter-ink:    #8a5a00;
+  --butter-soft:   #fff6e3;
+  --butter-line:   #fbe2b0;
 
   /* --- semantic. Separate from the category palette; never reuse one for the other. --- */
-  --pos:           #3e8c74;
-  --pos-soft:      #e0f0ea;
-  --neg:           #c2536a;
-  --neg-soft:      #fbe7ea;
+  --pos:           #138a67;
+  --pos-soft:      #e3f6ef;
+  --neg:           #d93a48;
+  --neg-soft:      #fdecee;
+  --warn:          #c2610a;   /* "<= 20% left". Orange, never golden, so it is not a weekend. */
+  --warn-soft:     #fff0e2;
 
-  /*
-   * --warn is ours, not the brief's: it carries the "≤20% left" state that toneFor()
-   * has always had (PRD 9.3). It is deliberately orange rather than golden so it can
-   * never be mistaken for a butter weekend marker -- the 7-day strip is the one place
-   * both appear at once, and there butter is a *surface* while warn is ink on a bar.
-   */
-  --warn:          #b4541a;
-  --warn-soft:     #fbeadf;
+  --sh-sm: 0 1px 2px rgba(23, 24, 43, 0.04), 0 2px 8px -2px rgba(23, 24, 43, 0.06);
+  --sh-md: 0 4px 12px -4px rgba(23, 24, 43, 0.08), 0 12px 32px -12px rgba(23, 24, 43, 0.14);
+  --sh-lg: 0 24px 60px -20px rgba(23, 24, 43, 0.3);
 
-  /*
-   * Category colours are NOT tokens. They are per-user hex values on a database row
-   * (PRD 7.4), so the palette lives in src/modules/categories/default-categories.ts and
-   * arrives through the API. A stored hex cannot shift between themes, which is why every
-   * colour in that file is chosen to clear 3:1 against both this ground and the dark one.
-   */
+  /* --- radii graded by role --- */
+  --r-xs: 8px;    /* badges, a chip inside a chip */
+  --r-sm: 12px;   /* small buttons, segmented control */
+  --r-md: 16px;   /* fields, keypad, primary button */
+  --r-lg: 24px;   /* cards */
+  --r-xl: 32px;   /* bottom sheet */
 
-  /* Named --sh-* rather than --shadow-*: @theme owns the --shadow-* namespace below,
-     and mapping a variable onto itself would be circular. */
-  --sh-sm: 0 1px 2px rgba(38, 40, 56, 0.05);
-  --sh-md: 0 6px 18px -8px rgba(38, 40, 56, 0.18);
-  --sh-lg: 0 24px 60px -24px rgba(38, 40, 56, 0.35);
-
-  /* --- radii graded by role, not one value applied to everything --- */
-  --r-xs: 6px;    /* a chip inside a chip, a badge   */
-  --r-sm: 10px;   /* small buttons, segmented control */
-  --r-md: 14px;   /* fields, keypad, primary button   */
-  --r-lg: 20px;   /* cards                            */
-  --r-xl: 28px;   /* bottom sheet                     */
-
-  /* --- typography: three faces, three jobs --- */
-  --f-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --f-ui: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* --- typography: one friendly face for everything. --- */
+  --f-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-ui: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* "mono" survives as a name only: figures use tabular sans, which aligns without the
+     typewriter look. */
+  --f-mono: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
   /* --- motion --- */
   --ease-out-t: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -97,92 +80,81 @@
   --t-slow: 420ms;
 }
 
-/*
- * OVERCAST — the dark palette.
- *
- * The ground is deliberately not pure black (#24262E) so white text lands softer.
- * Two things here are more than an inversion:
- *
- * - --butter-soft is made LIGHTER than --surface rather than a dark brown. Butter yellow
- *   over a near-black ground always turns to mud; a weekend card has to read as
- *   "highlighted", not "dirty".
- * - --cat-3 and --cat-5 are lifted. Against a lighter ground their light values fall
- *   below a 3:1 contrast ratio.
- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg:            #24262e;
-    --surface:       #2c2f39;
-    --surface-2:     #343845;
-    --surface-3:     #3d4250;
-    --border:        #3a3e4b;
-    --border-strong: #4b5060;
+    --bg:            #0f1020;
+    --surface:       #181a2e;
+    --surface-2:     #20223a;
+    --surface-3:     #2a2d48;
+    --border:        #262941;
+    --border-strong: #383b5a;
 
-    --text:          #edeef4;
-    --text-2:        #b0b4c4;
-    --text-3:        #868b9e;
+    --text:          #f1f1f8;
+    --text-2:        #a9acc6;
+    --text-3:        #777a9c;
 
-    --accent:        #a3a9f0;
-    --accent-ink:    #b7bcf7;
-    --accent-on:     #1b1d2a;
-    --accent-soft:   #343a5a;
-    --accent-line:   #4a5178;
+    --accent:        #8c84ff;
+    --accent-ink:    #a59fff;
+    --accent-on:     #14122e;
+    --accent-soft:   #25224d;
+    --accent-line:   #3c3878;
+    --hero-from:     #5a4cf0;
+    --hero-to:       #3a2db8;
 
-    --butter:        #e7c583;
-    --butter-ink:    #f1d49b;
-    --butter-soft:   #3a3428;
-    --butter-line:   #514835;
+    --butter:        #f5c46a;
+    --butter-ink:    #f8d38e;
+    --butter-soft:   #2b2516;
+    --butter-line:   #4a3d22;
 
-    --pos:           #7cc0a7;
-    --pos-soft:      #263831;
-    --neg:           #ec8fa0;
-    --neg-soft:      #3e2a34;
+    --pos:           #42d1a2;
+    --pos-soft:      #11302a;
+    --neg:           #ff6b78;
+    --neg-soft:      #3a1b24;
+    --warn:          #ff9f4a;
+    --warn-soft:     #382714;
 
-    --warn:          #e9a16b;
-    --warn-soft:     #3a2c20;
-
-    --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --sh-md: 0 6px 18px -8px rgba(0, 0, 0, 0.65);
-    --sh-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+    --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sh-md: 0 8px 24px -10px rgba(0, 0, 0, 0.6);
+    --sh-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
   }
 }
 
-/* A manual choice wins in both directions. Same specificity as the media block above,
-   so it is source order that puts this last. */
+/* A manual choice wins in both directions. */
 :root[data-theme='dark'] {
-  --bg:            #24262e;
-  --surface:       #2c2f39;
-  --surface-2:     #343845;
-  --surface-3:     #3d4250;
-  --border:        #3a3e4b;
-  --border-strong: #4b5060;
+  --bg:            #0f1020;
+  --surface:       #181a2e;
+  --surface-2:     #20223a;
+  --surface-3:     #2a2d48;
+  --border:        #262941;
+  --border-strong: #383b5a;
 
-  --text:          #edeef4;
-  --text-2:        #b0b4c4;
-  --text-3:        #868b9e;
+  --text:          #f1f1f8;
+  --text-2:        #a9acc6;
+  --text-3:        #777a9c;
 
-  --accent:        #a3a9f0;
-  --accent-ink:    #b7bcf7;
-  --accent-on:     #1b1d2a;
-  --accent-soft:   #343a5a;
-  --accent-line:   #4a5178;
+  --accent:        #8c84ff;
+  --accent-ink:    #a59fff;
+  --accent-on:     #14122e;
+  --accent-soft:   #25224d;
+  --accent-line:   #3c3878;
+  --hero-from:     #5a4cf0;
+  --hero-to:       #3a2db8;
 
-  --butter:        #e7c583;
-  --butter-ink:    #f1d49b;
-  --butter-soft:   #3a3428;
-  --butter-line:   #514835;
+  --butter:        #f5c46a;
+  --butter-ink:    #f8d38e;
+  --butter-soft:   #2b2516;
+  --butter-line:   #4a3d22;
 
-  --pos:           #7cc0a7;
-  --pos-soft:      #263831;
-  --neg:           #ec8fa0;
-  --neg-soft:      #3e2a34;
+  --pos:           #42d1a2;
+  --pos-soft:      #11302a;
+  --neg:           #ff6b78;
+  --neg-soft:      #3a1b24;
+  --warn:          #ff9f4a;
+  --warn-soft:     #382714;
 
-  --warn:          #e9a16b;
-  --warn-soft:     #3a2c20;
-
-  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --sh-md: 0 6px 18px -8px rgba(0, 0, 0, 0.65);
-  --sh-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-md: 0 8px 24px -10px rgba(0, 0, 0, 0.6);
+  --sh-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
 }
 
 @theme {
@@ -247,6 +219,7 @@
     color: var(--text);
     font-family: var(--f-ui);
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv11', 'ss01';
     /* Respect the notch and the home indicator on installed PWAs. */
     padding-top: env(safe-area-inset-top);
     transition:
@@ -270,7 +243,12 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
   }
 }
 
@@ -280,18 +258,11 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /*
-   * The big figure. opsz is raised so Fraunces does not get too heavy at size, and SOFT
-   * is pulled back so the terminals stay crisp rather than rounding off.
-   */
+  /* The big figure: heavy, tight, tabular. */
   .amount-hero {
     font-family: var(--f-display);
-    font-weight: 600;
-    font-variation-settings:
-      'opsz' 120,
-      'SOFT' 20,
-      'WONK' 1;
-    letter-spacing: -0.028em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
@@ -299,35 +270,43 @@
   /* A smaller display figure: card totals, receipt totals, sheet amounts. */
   .amount-display {
     font-family: var(--f-display);
-    font-weight: 600;
-    font-variation-settings:
-      'opsz' 90,
-      'SOFT' 20,
-      'WONK' 1;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
   }
 
   /* Screen and card titles. */
   .title-display {
     font-family: var(--f-display);
-    font-weight: 600;
-    font-variation-settings:
-      'SOFT' 30,
-      'WONK' 1;
-    letter-spacing: -0.015em;
-    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 
-  /* The uppercase micro label. */
+  /* The small section label: sentence case, never shouting. */
   .label-micro {
-    font-family: var(--f-mono);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-3);
+    font-family: var(--f-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--text-2);
+  }
+
+  /* The violet hero surface on Home and the savings goal. */
+  .hero-surface {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
+      linear-gradient(135deg, var(--hero-from), var(--hero-to));
+    color: #ffffff;
+  }
+
+  /* Hides the scrollbar on horizontal chip rails without breaking scroll. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /*
@@ -369,4 +348,20 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Content entering a screen: a short lift, so navigation feels alive rather than a cut. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in var(--t-slow) var(--ease-spring-t) both;
 }

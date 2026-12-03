@@ -1,5 +1,6 @@
 import { ArrowDownLeft, HandCoins, ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CategoryIcon } from '@/components/ui/category-icon';
 import { cn } from '@/lib/cn';
 import { formatDayShort, formatRupiah } from '@/lib/format';
 import { PAYMENT_METHOD_LABELS, type Transaction } from '@/types/api';
@@ -21,34 +22,30 @@ export function ExpenseRow({ expense, showDate = true }: { expense: Transaction;
       <Link
         to={`/expenses/${expense.id}`}
         data-tap
-        className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
+        className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
       >
-        {/* A dot, not a bar: the category is a label on the row, not a rail beside it. */}
-        <span
-          aria-hidden
-          className="h-2 w-2 shrink-0 rounded-full"
-          style={{ backgroundColor: expense.category?.color ?? 'var(--text-3)' }}
-        />
+        <CategoryIcon icon={expense.category?.icon} color={expense.category?.color} />
 
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink">{title}</span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3">
-            {showDate ? <span>{formatDayShort(expense.occurredOn)}</span> : null}
-            {expense.merchant && expense.category ? (
-              <>
-                <span aria-hidden>·</span>
-                <span className="truncate">{expense.category.name}</span>
-              </>
-            ) : null}
-            <span aria-hidden>·</span>
-            <span>{PAYMENT_METHOD_LABELS[expense.paymentMethod]}</span>
+          <span className="block truncate text-[15px] font-semibold text-ink">{title}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
+            {/* Joined rather than interleaved, so a hidden date never leaves a leading "·". */}
+            <span className="truncate">
+              {[
+                showDate ? formatDayShort(expense.occurredOn) : null,
+                expense.merchant && expense.category ? expense.category.name : null,
+                PAYMENT_METHOD_LABELS[expense.paymentMethod],
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
             {expense.receipts.length > 0 ? (
               <ImageIcon className="h-3 w-3 shrink-0" aria-label={`${expense.receipts.length} struk`} />
             ) : null}
           </span>
         </span>
 
-        <span className="tabular shrink-0 font-mono text-[13px] font-medium text-ink">
+        <span className="tabular shrink-0 text-[15px] font-bold text-ink">
           {formatRupiah(expense.amount)}
         </span>
       </Link>
@@ -69,14 +66,14 @@ function LoanLine({ expense, showDate }: { expense: Transaction; showDate: boole
       <Link
         to={`/loans/${loan.id}`}
         data-tap
-        className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
+        className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
       >
-        <HandCoins aria-hidden className="h-3.5 w-3.5 shrink-0 text-ink-3" />
+        <CategoryIcon icon={null} color="var(--warn)" fallback={HandCoins} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink">
+          <span className="block truncate text-[15px] font-semibold text-ink">
             {incoming ? `Dibalikin ${loan.borrowerName}` : `Dipinjemin ke ${loan.borrowerName}`}
           </span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3">
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
             {showDate ? <span>{formatDayShort(expense.occurredOn)}</span> : null}
             {showDate ? <span aria-hidden>·</span> : null}
             <span>Pinjaman</span>
@@ -84,7 +81,7 @@ function LoanLine({ expense, showDate }: { expense: Transaction; showDate: boole
         </span>
         <span
           className={cn(
-            'tabular shrink-0 font-mono text-[13px] font-medium',
+            'tabular shrink-0 text-[15px] font-bold',
             incoming ? 'text-pos' : 'text-ink',
           )}
         >
@@ -107,20 +104,20 @@ function IncomeLine({ expense, showDate }: { expense: Transaction; showDate: boo
       <Link
         to={`/expenses/${expense.id}`}
         data-tap
-        className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
+        className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors duration-[var(--t-fast)] ease-out active:bg-surface-2"
       >
-        <ArrowDownLeft aria-hidden className="h-3.5 w-3.5 shrink-0 text-pos" />
+        <CategoryIcon icon={null} color="var(--pos)" fallback={ArrowDownLeft} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink">
+          <span className="block truncate text-[15px] font-semibold text-ink">
             {expense.merchant ?? 'Pemasukan'}
           </span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3">
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
             {showDate ? <span>{formatDayShort(expense.occurredOn)}</span> : null}
             {showDate ? <span aria-hidden>·</span> : null}
             <span>Pemasukan</span>
           </span>
         </span>
-        <span className="tabular shrink-0 font-mono text-[13px] font-medium text-pos">
+        <span className="tabular shrink-0 text-[15px] font-bold text-pos">
           +{formatRupiah(expense.amount)}
         </span>
       </Link>

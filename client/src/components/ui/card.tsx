@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('rounded-lg border border-line bg-surface p-5 shadow-sm', className)}
+      className={cn('rounded-lg border border-line/70 bg-surface p-5 shadow-sm', className)}
       {...props}
     />
   );
@@ -39,8 +39,8 @@ export function CardHeader({
   return (
     <div className="mb-3 flex items-start justify-between gap-3">
       <div>
-        <h2 className="label-micro">{title}</h2>
-        {description ? <p className="mt-1.5 text-xs text-ink-2">{description}</p> : null}
+        <h2 className="text-[15px] font-bold tracking-tight text-ink">{title}</h2>
+        {description ? <p className="mt-1 text-xs text-ink-2">{description}</p> : null}
       </div>
       {action}
     </div>

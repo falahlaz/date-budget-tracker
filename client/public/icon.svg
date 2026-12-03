@@ -1,18 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#4F46E5"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="104" y="132" width="304" height="272" rx="36"/>
-    <path d="M104 212h304"/>
-    <path d="M180 104v56M332 104v56"/>
-  </g>
-  <g fill="#FFFFFF">
-    <circle cx="176" cy="278" r="17"/>
-    <circle cx="256" cy="278" r="17"/>
-    <circle cx="336" cy="278" r="17"/>
-    <circle cx="176" cy="348" r="17"/>
-  </g>
-  <g fill="#A5B4FC">
-    <circle cx="256" cy="348" r="17"/>
-    <circle cx="336" cy="348" r="17"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="232" fill="#FFFFFF"/>
+  <g transform="translate(512 512) scale(1.0) translate(-532 -511)">
+  <!-- back plate -->
+  <path d="M232 288L270 258H708V560L734 766L682 804H232Z" fill="#5B50E8"/>
+  <!-- header band -->
+  <path d="M300 288H680V374L300 402Z" fill="#F4B43F"/>
+  <!-- the page underneath, peeking out below the curl -->
+  <path d="M302 566C326 690 450 758 590 766H318Z" fill="#F4B43F"/>
+  <!-- curl underside -->
+  <path d="M600 694L832 686L722 704Z" fill="#5B50E8"/>
+  <!-- the page, curling up from the bottom right -->
+  <path d="M300 402L680 374C700 480 740 620 832 686L490 694C360 690 310 560 300 402Z" fill="#FFFFFF"/>
+  <path d="M680 374C700 480 740 620 832 686L490 694C360 690 310 560 300 402" fill="none" stroke="#5B50E8" stroke-width="28" stroke-linejoin="round"/>
+  <!-- rings -->
+  <rect x="362" y="218" width="46" height="106" rx="23" fill="#5B50E8"/>
+  <rect x="570" y="218" width="46" height="106" rx="23" fill="#5B50E8"/>
+  <!-- coin eye (the wink) -->
+  <circle cx="588" cy="470" r="40" fill="#5B50E8"/>
+  <circle cx="596" cy="462" r="38" fill="#F4B43F"/>
+  <path d="M592 434a30 30 0 0 1 28 46" fill="none" stroke="#5B50E8" stroke-width="9" stroke-linecap="round"/>
+  <!-- smile -->
+  <path d="M452 578C494 632 594 640 634 550" fill="none" stroke="#5B50E8" stroke-width="28" stroke-linecap="round"/>
   </g>
 </svg>

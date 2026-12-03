@@ -75,7 +75,7 @@ export function MoneyHero({
 
   return (
     <div className={cn('flex items-baseline gap-3', className)}>
-      <span className={cn('amount-hero text-[46px]', TONE_TEXT[resolved])}>
+      <span className={cn('amount-hero text-[44px]', TONE_TEXT[resolved])}>
         {compact ? formatCompactRupiah(amount) : formatRupiah(amount)}
       </span>
       {amount < 0 ? <OverBadge /> : null}
@@ -85,7 +85,7 @@ export function MoneyHero({
 
 export function OverBadge() {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-xs bg-neg-soft px-2 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.1em] text-neg uppercase">
+    <span className="inline-flex shrink-0 items-center rounded-full bg-neg-soft px-2 py-0.5 text-[11px] font-bold text-neg">
       Over
     </span>
   );
@@ -111,7 +111,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-xs px-2 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.1em] uppercase',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
         styles[tone],
       )}
     >
@@ -138,7 +138,7 @@ export function HideAmountsToggle({ className }: { className?: string }) {
       className={cn(
         // 36px square; -my-2 lets it overhang vertically so the tap target stays big
         // without pushing the label line taller.
-        '-my-2 grid h-9 w-9 shrink-0 place-items-center rounded-sm text-ink-3',
+        '-my-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-3',
         'transition-colors duration-[var(--t-fast)] ease-out hover:bg-surface-2 hover:text-ink-2 active:scale-95',
         className,
       )}

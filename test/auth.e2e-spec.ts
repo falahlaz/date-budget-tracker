@@ -1,3 +1,4 @@
+import { AuthService } from '@/modules/auth/auth.service';
 import { createHarness, Harness, TEST_USER } from './app-harness';
 
 describe('Auth (PRD 8.2)', () => {
@@ -80,11 +81,13 @@ describe('Auth (PRD 8.2)', () => {
     expect(unknownEmail.body.message).toBe(wrongPassword.body.message);
   });
 
-  it('has no public registration endpoint (PRD 3)', async () => {
+  it('keeps registration closed while ALLOW_REGISTRATION is off (see register.e2e-spec)', async () => {
+    jest.spyOn(harness.app.get(AuthService), 'registrationEnabled', 'get').mockReturnValue(false);
+
     await harness
       .http()
       .post('/api/auth/register')
-      .send({ email: 'x@y.z', password: 'abc' })
-      .expect(404);
+      .send({ email: 'x@y.example', password: 'long-enough-pw', displayName: 'X' })
+      .expect(403);
   });
 });

@@ -132,7 +132,7 @@ export function DepositSheet({
       title="Setor"
     >
       <div className="flex flex-col gap-4">
-        <div className="flex items-baseline gap-2 border-b-2 border-pos pb-3">
+        <div className="flex items-baseline gap-2 rounded-2xl border-2 border-pos bg-surface-2/50 px-4 py-3.5">
           <span className="font-mono text-[13px] font-medium text-ink-3">Rp</span>
           <Input
             autoFocus
@@ -148,7 +148,7 @@ export function DepositSheet({
               setManual(null);
             }}
             className={cn(
-              'amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[38px] focus:border-0',
+              'amount-display h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[38px] shadow-none hover:border-0 focus:border-0 focus:bg-transparent focus:shadow-none focus-visible:outline-none',
               amountText === '' && 'text-ink-3',
             )}
           />
@@ -231,7 +231,7 @@ export function DepositSheet({
                         <span className="block truncate text-[12.5px] text-ink">
                           {advance.note ?? 'Penarikan'}
                         </span>
-                        <span className="block text-[10.5px] text-ink-3">
+                        <span className="block text-xs text-ink-3">
                           {formatDateLong(advance.occurredOn)} · sisa{' '}
                           {formatRupiah(advance.outstanding)}
                         </span>

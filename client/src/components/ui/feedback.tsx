@@ -16,7 +16,7 @@ export function LoadingBlock({ label = 'Memuat…' }: { label?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-sm bg-surface-2', className)} aria-hidden />;
+  return <div className={cn('animate-pulse rounded-md bg-surface-2', className)} aria-hidden />;
 }
 
 export function EmptyState({
@@ -32,9 +32,16 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-      {icon ? <div className="mb-1 text-ink-3" aria-hidden>{icon}</div> : null}
-      <p className="text-sm font-semibold text-ink">{title}</p>
-      {description ? <p className="max-w-xs text-xs text-ink-2">{description}</p> : null}
+      {icon ? (
+        <div
+          className="mb-2 grid h-16 w-16 place-items-center rounded-full bg-accent-soft text-accent-ink [&_svg]:h-7 [&_svg]:w-7"
+          aria-hidden
+        >
+          {icon}
+        </div>
+      ) : null}
+      <p className="text-[15px] font-bold text-ink">{title}</p>
+      {description ? <p className="max-w-xs text-[13px] text-ink-2">{description}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>
   );
