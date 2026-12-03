@@ -34,7 +34,11 @@ describe('Registration', () => {
   it('reports through /auth/config whether sign-up is open', async () => {
     setSignUps(false);
     const response = await harness.http().get('/api/auth/config').expect(200);
-    expect(response.body).toEqual({ registrationEnabled: false, premiumContactUrl: null });
+    expect(response.body).toEqual({
+      registrationEnabled: false,
+      passwordResetEnabled: true,
+      premiumContactUrl: null,
+    });
   });
 
   it('refuses to register while ALLOW_REGISTRATION is off', async () => {

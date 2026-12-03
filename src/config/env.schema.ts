@@ -52,6 +52,37 @@ export const envSchema = z.object({
     .transform((value) => (value ? value : undefined))
     .pipe(z.string().url().optional()),
 
+  /**
+   * How email leaves the server (PRD fondasi B.1).
+   *
+   * - `resend`: the real thing; needs RESEND_API_KEY, MAIL_FROM and APP_PUBLIC_URL.
+   * - `log`: prints every email, link included, to the log. Development and tests only --
+   *   refused in production, where it would look like reset emails go out when none do.
+   * - `disabled`: no email at all, so password reset is switched off and says so.
+   *
+   * Unset means `log` outside production and `disabled` in it, so upgrading a deploy that
+   * has not set up email yet keeps booting -- with "Lupa password?" hidden, not broken.
+   */
+  MAIL_DRIVER: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['resend', 'log', 'disabled']).optional(),
+  ),
+  RESEND_API_KEY: z.string().trim().optional(),
+  /** e.g. `Tanggal Tua <noreply@tanggaltua.example>`; the domain must be verified in Resend. */
+  MAIL_FROM: z.string().trim().optional(),
+  /**
+   * Base of every link in an email. Never derived from the request's Host header, which a
+   * client controls (host-header poisoning would put an attacker's domain in reset links).
+   */
+  APP_PUBLIC_URL: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .string()
+      .url()
+      .transform((value) => value.replace(/\/+$/, ''))
+      .optional(),
+  ),
+
   STORAGE_DRIVER: z.enum(['local']).default('local'),
   STORAGE_ROOT: z.string().min(1).default('./storage'),
 
@@ -64,14 +95,54 @@ export const envSchema = z.object({
   SEED_USER_NAME: z.string().optional(),
 });
 
-export type Env = z.infer<typeof envSchema>;
+/** The rules that span more than one variable. */
+export const envSchemaChecked = envSchema
+  .superRefine((env, context) => {
+    const driver = resolveMailDriver(env);
+
+    if (env.NODE_ENV === 'production' && driver === 'log') {
+      context.addIssue({
+        code: 'custom',
+        path: ['MAIL_DRIVER'],
+        message:
+          'MAIL_DRIVER=log is not allowed in production: reset emails would only be logged. ' +
+          'Use resend, or leave it unset to switch password reset off.',
+      });
+    }
+
+    if (driver === 'resend') {
+      for (const key of ['RESEND_API_KEY', 'MAIL_FROM', 'APP_PUBLIC_URL'] as const) {
+        if (!env[key]) {
+          context.addIssue({
+            code: 'custom',
+            path: [key],
+            message: `${key} is required when MAIL_DRIVER=resend`,
+          });
+        }
+      }
+    }
+  })
+  .transform((env) => ({
+    ...env,
+    MAIL_DRIVER: resolveMailDriver(env),
+    APP_PUBLIC_URL: env.APP_PUBLIC_URL ?? `http://localhost:${env.PORT}`,
+  }));
+
+function resolveMailDriver(env: {
+  NODE_ENV: string;
+  MAIL_DRIVER?: 'resend' | 'log' | 'disabled';
+}): 'resend' | 'log' | 'disabled' {
+  return env.MAIL_DRIVER ?? (env.NODE_ENV === 'production' ? 'disabled' : 'log');
+}
+
+export type Env = z.infer<typeof envSchemaChecked>;
 
 /**
  * Validates `process.env` and returns the typed config, or throws with every problem
  * listed at once so a misconfigured deploy needs one restart, not five.
  */
 export function validateEnv(raw: Record<string, unknown>): Env {
-  const result = envSchema.safeParse(raw);
+  const result = envSchemaChecked.safeParse(raw);
 
   if (!result.success) {
     const problems = result.error.issues

@@ -14,6 +14,7 @@ import {
   LOGIN_THROTTLE_LIMIT,
   LOGIN_THROTTLE_TTL_MS,
 } from './guards/login-throttler.guard';
+import { PasswordResetService } from './password-reset.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
@@ -39,6 +40,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   controllers: [AuthController],
   providers: [
     AuthService,
+    PasswordResetService,
     JwtStrategy,
     // Authentication is the default; routes opt out with @Public.
     { provide: APP_GUARD, useClass: JwtAuthGuard },

@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   Post,
   Req,
   Res,
@@ -18,6 +19,8 @@ import { Public } from '@/common/decorators/public.decorator';
 import { Env } from '@/config/env.schema';
 import { AuthService, LoginResult, PublicUser } from './auth.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import {
@@ -26,15 +29,19 @@ import {
   LOGIN_THROTTLE_TTL_MS,
   LoginThrottlerGuard,
 } from './guards/login-throttler.guard';
+import { PasswordResetService } from './password-reset.service';
 
 export const REFRESH_COOKIE = 'refresh_token';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly auth: AuthService,
     private readonly config: ConfigService<Env, true>,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   @Public()
@@ -56,11 +63,47 @@ export class AuthController {
   @Public()
   @Get('config')
   @ApiOperation({ summary: 'Public auth settings (whether sign-up is open)' })
-  publicConfig(): { registrationEnabled: boolean; premiumContactUrl: string | null } {
+  publicConfig(): {
+    registrationEnabled: boolean;
+    passwordResetEnabled: boolean;
+    premiumContactUrl: string | null;
+  } {
     return {
       registrationEnabled: this.auth.registrationEnabled,
+      passwordResetEnabled: this.passwordReset.enabled,
       premiumContactUrl: this.auth.premiumContactUrl,
     };
+  }
+
+  /**
+   * Always the same 200, whether or not the email has an account (PRD fondasi B.2 rule 4).
+   * The work runs after the response so its duration cannot tell the two apart either.
+   */
+  @Public()
+  @UseGuards(LoginThrottlerGuard)
+  @Throttle({ [LOGIN_THROTTLER]: { limit: LOGIN_THROTTLE_LIMIT, ttl: LOGIN_THROTTLE_TTL_MS } })
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Email a password reset link, if the address has an account' })
+  forgotPassword(@Body() dto: ForgotPasswordDto): { message: string } {
+    this.passwordReset.assertEnabled();
+
+    void this.passwordReset
+      .requestReset(dto.email)
+      .catch((error: Error) => this.logger.error(`password reset email failed: ${error.message}`));
+
+    return { message: 'Kalau email itu terdaftar, link reset sudah kami kirim.' };
+  }
+
+  @Public()
+  @UseGuards(LoginThrottlerGuard)
+  @Throttle({ [LOGIN_THROTTLER]: { limit: LOGIN_THROTTLE_LIMIT, ttl: LOGIN_THROTTLE_TTL_MS } })
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Set a new password from a reset link; signs out every device' })
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
+    this.passwordReset.assertEnabled();
+    await this.passwordReset.resetPassword(dto.token, dto.newPassword);
   }
 
   /** Shares the login throttle: both are unauthenticated writes worth rate-limiting. */

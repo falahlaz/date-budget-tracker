@@ -82,6 +82,7 @@ export interface AuthUser {
 /** GET /auth/config: what the app needs to know before anyone signs in. */
 export interface AuthConfig {
   registrationEnabled: boolean;
+  passwordResetEnabled: boolean;
   premiumContactUrl: string | null;
 }
 

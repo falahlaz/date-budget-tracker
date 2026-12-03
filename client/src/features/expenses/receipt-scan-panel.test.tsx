@@ -31,7 +31,7 @@ const usageWith = (used: number, limit: number | null) => ({
 function stubServer(routes: { usage?: unknown; scan?: () => Response }) {
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/account/usage') return json(routes.usage ?? usageWith(0, 10));
-    if (url === '/api/auth/config') return json({ registrationEnabled: true, premiumContactUrl: null });
+    if (url === '/api/auth/config') return json({ registrationEnabled: true, passwordResetEnabled: true, premiumContactUrl: null });
     if (url === '/api/transactions/scan' && routes.scan) return routes.scan();
     return json({ error: 'NOT_FOUND' }, 404);
   });

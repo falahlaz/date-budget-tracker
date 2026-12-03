@@ -16,6 +16,7 @@ import { ScanModule } from './modules/scan/scan.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { HealthModule } from './modules/health/health.module';
 import { LoansModule } from './modules/loans/loans.module';
+import { MailModule } from './modules/mail/mail.module';
 import { UsersModule } from './modules/users/users.module';
 import { SavingsModule } from './modules/savings/savings.module';
 import { TransfersModule } from './modules/transfers/transfers.module';
@@ -27,6 +28,7 @@ import { WalletsModule } from './modules/wallets/wallets.module';
     ClockModule,
     PrismaModule,
     EntitlementsModule,
+    MailModule,
     // The built SPA lives next to the compiled server output. Anything under /api is
     // excluded so the static handler never shadows a controller; everything else falls
     // back to index.html so deep links like /month or /expenses/12 survive a refresh.
