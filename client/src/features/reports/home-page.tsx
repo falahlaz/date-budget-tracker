@@ -4,13 +4,14 @@ import { PageHeader } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { ButterCard, Card } from '@/components/ui/card';
 import { EmptyState, ErrorState, LoadingBlock, Meter, Skeleton } from '@/components/ui/feedback';
-import { Money, MoneyHero, TONE_FILL, toneFor } from '@/components/ui/money';
+import { HideAmountsToggle, Money, MoneyHero, TONE_FILL, toneFor } from '@/components/ui/money';
 import { BillsHomeCard } from '@/features/bills/bills-home-card';
 import { LoansHomeCard } from '@/features/loans/loans-home-card';
 import { SectionHead, SectionLink } from '@/components/ui/section';
 import { useExpenses } from '@/features/expenses/hooks';
 import { ExpenseRow } from '@/features/expenses/expense-row';
 import { cn } from '@/lib/cn';
+import { useHideAmounts } from '@/lib/privacy';
 import { formatDateLong, formatPeriodLong, formatRupiah, formatWeekdayShort } from '@/lib/format';
 import type { DayRow, TodayReport, WeekReport } from '@/types/api';
 import { useCurrentWeekReport, useTodayReport } from './hooks';
@@ -94,8 +95,11 @@ function Hero({ today, week }: { today: TodayReport; week: WeekReport }) {
 
   return (
     <section className="mb-7">
-      <div className="label-micro mb-2">
-        {isWeekend ? `Sisa jatah weekend W${week.weekIndex}` : 'Sisa hari ini'}
+      <div className="mb-2 flex items-center gap-2">
+        <span className="label-micro">
+          {isWeekend ? `Sisa jatah weekend W${week.weekIndex}` : 'Sisa hari ini'}
+        </span>
+        <HideAmountsToggle />
       </div>
 
       <MoneyHero amount={value} tone={tone} />
@@ -193,6 +197,7 @@ function DayCell({ day }: { day: DayRow }) {
   const isWeekend = day.dayType === 'WEEKEND';
   const tone = toneFor(day.remaining, day.dayBudget);
   const spentNothing = day.spent === 0;
+  const { hidden } = useHideAmounts();
 
   return (
     <div
@@ -213,7 +218,13 @@ function DayCell({ day }: { day: DayRow }) {
           spentNothing ? 'text-ink-3' : day.isToday ? 'text-ink' : 'text-ink-2',
         )}
       >
-        {spentNothing ? '—' : day.spent < 1000 ? '<1' : Math.round(day.spent / 1000)}
+        {hidden
+          ? '•••'
+          : spentNothing
+            ? '—'
+            : day.spent < 1000
+              ? '<1'
+              : Math.round(day.spent / 1000)}
       </span>
       <Meter
         value={day.spent}
