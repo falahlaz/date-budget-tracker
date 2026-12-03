@@ -22,8 +22,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon-32.png', 'apple-touch-icon.png', 'icon.svg'],
       manifest: {
-        name: 'budget-tracker',
-        short_name: 'budget-tracker',
+        name: 'Tanggal Tua — Budget Tracker',
+        short_name: 'Tanggal Tua',
         description: 'Budget weekend yang ditentukan sama disiplin hari kerja.',
         lang: 'id',
         start_url: '/',

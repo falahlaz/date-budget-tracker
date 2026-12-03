@@ -173,7 +173,7 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <p className="text-center text-xs text-ink-3">budget-tracker v{APP_VERSION}</p>
+      <p className="text-center text-xs text-ink-3">Tanggal Tua v{APP_VERSION}</p>
 
       <Sheet
         open={adding}

@@ -1,4 +1,4 @@
-# budget-tracker
+# Tanggal Tua — Budget Tracker
 
 Weekend spending, made explicitly dependent on weekday discipline.
 

@@ -169,7 +169,7 @@ function Sidebar({
     <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line bg-surface px-4 py-6 lg:flex">
       <Link to="/" className="flex items-center gap-2.5 px-2">
         <BrandMark />
-        <span className="text-[17px] font-extrabold tracking-tight text-ink">budget-tracker</span>
+        <span className="text-[17px] font-extrabold tracking-tight text-ink">Tanggal Tua</span>
       </Link>
 
       <div className="flex flex-col gap-2 px-1">

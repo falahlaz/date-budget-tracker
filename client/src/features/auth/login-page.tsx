@@ -281,7 +281,7 @@ function AuthLayout({
 
         <div className="relative flex items-center gap-2.5">
           <BrandMark className="bg-white/20 shadow-none" />
-          <span className="text-lg font-extrabold tracking-tight">budget-tracker</span>
+          <span className="text-lg font-extrabold tracking-tight">Tanggal Tua</span>
         </div>
 
         <div className="relative mt-8 lg:mt-0">
