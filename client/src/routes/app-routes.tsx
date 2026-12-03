@@ -11,6 +11,7 @@ import { ExpenseListPage } from '@/features/expenses/expense-list-page';
 import { QuickAddSheet } from '@/features/expenses/quick-add-sheet';
 import { LoanDetailPage } from '@/features/loans/loan-detail-page';
 import { LoansPage } from '@/features/loans/loans-page';
+import { PremiumPage } from '@/features/premium/premium-page';
 import { HomePage } from '@/features/reports/home-page';
 import { WeeklyPage } from '@/features/reports/weekly-page';
 import { DepositSheet } from '@/features/savings/deposit-sheet';
@@ -87,6 +88,7 @@ function ShellRoutes() {
         <Route path="/loans/:id" element={<LoanDetailPage />} />
 
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/premium" element={<PremiumPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

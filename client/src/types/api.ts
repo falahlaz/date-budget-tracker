@@ -47,6 +47,13 @@ export const SCAN_PROVIDER_LABELS: Record<ScanProvider, string> = {
 };
 
 /** Fields read off a receipt. Suggestions only: nothing is saved until the user confirms. */
+/** One metered feature this month (PRD fondasi D.3). `limit: null` means unlimited. */
+export interface QuotaSnapshot {
+  used: number;
+  limit: number | null;
+  resetsOn: string;
+}
+
 export interface ScanResult {
   provider: ScanProvider;
   amount: number | null;
@@ -55,12 +62,34 @@ export interface ScanResult {
   paymentMethod: PaymentMethod | null;
   reference: string | null;
   rawText: string;
+  /** Added by the quota (PRD fondasi D.3); absent from older servers. */
+  quota?: QuotaSnapshot;
 }
+
+export type Plan = 'FREE' | 'PREMIUM';
+
+/** Features that can answer 402 PREMIUM_REQUIRED (server: entitlements/features.ts). */
+export type PremiumFeature = 'receipt_scan';
 
 export interface AuthUser {
   id: number;
   email: string;
   displayName: string;
+  plan: Plan;
+  premiumUntil: string | null;
+}
+
+/** GET /auth/config: what the app needs to know before anyone signs in. */
+export interface AuthConfig {
+  registrationEnabled: boolean;
+  premiumContactUrl: string | null;
+}
+
+/** GET /account/usage */
+export interface AccountUsage {
+  period: string;
+  resetsOn: string;
+  features: Record<PremiumFeature, { used: number; limit: number | null }>;
 }
 
 export interface LoginResponse {

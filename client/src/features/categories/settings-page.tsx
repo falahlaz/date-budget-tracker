@@ -1,4 +1,4 @@
-import { Archive, CalendarClock, ChevronRight, HandCoins, LogOut, Plus, Target, type LucideIcon } from 'lucide-react';
+import { Archive, CalendarClock, ChevronRight, Crown, HandCoins, LogOut, Plus, Target, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { Field, Input } from '@/components/ui/input';
 import { SectionHead, Segmented } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
 import { useAuth } from '@/features/auth/auth-context';
+import { PlanBadge } from '@/features/premium/plan-badge';
 import { WALLET_TYPE_LABELS } from '@/features/wallets/wallet-type';
 import { ApiError, api } from '@/lib/api';
 import { useTheme, type ThemePreference } from '@/lib/theme';
@@ -79,6 +80,7 @@ export function SettingsPage() {
           <div className="min-w-0">
             <div className="truncate text-lg font-bold text-ink">{user.displayName}</div>
             <div className="truncate text-sm text-ink-3">{user.email}</div>
+            <PlanBadge user={user} className="mt-1.5" />
           </div>
         </Card>
       ) : null}
@@ -162,6 +164,15 @@ export function SettingsPage() {
 
       <section className="mb-7">
         <SectionHead title="Akun" />
+        <ul className="mb-3 overflow-hidden rounded-lg border border-line/70 bg-surface shadow-sm">
+          <MenuLink
+            to="/premium"
+            icon={Crown}
+            color="var(--butter)"
+            label="Premium"
+            hint={user?.plan === 'PREMIUM' ? 'Paket dan pemakaian kamu' : 'Scan tanpa batas dan fitur lain'}
+          />
+        </ul>
         <div className="flex flex-col gap-2">
           <Button variant="secondary" onClick={() => setChangingPassword(true)}>
             Ganti password

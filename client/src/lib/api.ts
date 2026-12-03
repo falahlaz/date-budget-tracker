@@ -17,6 +17,21 @@ export class ApiError extends Error {
   get isUnauthorized(): boolean {
     return this.status === 401;
   }
+
+  /** 402: a Premium-only feature, or a used-up quota (PRD fondasi A.1). */
+  get isPremiumRequired(): boolean {
+    return this.status === 402 && this.code === 'PREMIUM_REQUIRED';
+  }
+
+  /** Which feature a 402 is about, from `details`. */
+  get premiumFeature(): string | undefined {
+    return this.details?.find((detail) => detail.field === 'feature')?.constraint;
+  }
+
+  /** `NOT_PREMIUM` or `QUOTA_EXCEEDED`, from `details`. */
+  get premiumReason(): string | undefined {
+    return this.details?.find((detail) => detail.field === 'reason')?.constraint;
+  }
 }
 
 /**
