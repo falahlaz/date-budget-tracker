@@ -13,6 +13,9 @@ import { QueryClient } from '@tanstack/react-query';
  */
 export const queryKeys = {
   me: ['me'] as const,
+  authConfig: ['auth-config'] as const,
+  // This month's quota use. Not under `reports`: no transaction write can move it.
+  usage: ['account', 'usage'] as const,
   wallets: (includeArchived = false) => ['wallets', includeArchived] as const,
   categories: (walletType: string, includeArchived = false) =>
     ['categories', walletType, includeArchived] as const,

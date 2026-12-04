@@ -1,10 +1,11 @@
 import { CalendarHeart, Eye, EyeOff, PartyPopper, PiggyBank } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { BrandMark } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/input';
-import { ApiError, api } from '@/lib/api';
+import { useAuthConfig } from '@/features/premium/hooks';
+import { ApiError } from '@/lib/api';
 import { useAuth } from './auth-context';
 
 /**
@@ -12,26 +13,58 @@ import { useAuth } from './auth-context';
  * `false` when the question itself fails -- a missing link is better than a dead one.
  */
 function useRegistrationEnabled(): boolean | null {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const config = useAuthConfig();
+  if (config.isError) return false;
+  return config.data?.registrationEnabled ?? null;
+}
+
+/** Set by the reset page on success, so the login screen can say the new password is in. */
+export interface LoginNotice {
+  notice?: string;
+}
+
+const FLASH_KEY = 'tanggal-tua.login-notice';
+
+/**
+ * A message for the next login screen that survives the protected route's own redirect,
+ * which drops navigation state: used after the account is deleted, when the sign-out and
+ * the redirect race.
+ */
+export function flashLoginNotice(message: string): void {
+  try {
+    window.sessionStorage.setItem(FLASH_KEY, message);
+  } catch {
+    // Storage blocked: the login screen simply shows no message.
+  }
+}
+
+function useFlashNotice(): string | null {
+  const [message] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(FLASH_KEY);
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
-    let cancelled = false;
-    api
-      .get<{ registrationEnabled: boolean }>('/auth/config')
-      .then((config) => !cancelled && setEnabled(config.registrationEnabled))
-      .catch(() => !cancelled && setEnabled(false));
-    return () => {
-      cancelled = true;
-    };
+    try {
+      window.sessionStorage.removeItem(FLASH_KEY);
+    } catch {
+      // Nothing to clear.
+    }
   }, []);
 
-  return enabled;
+  return message;
 }
 
 /** S1 (PRD 9.2): sign in. */
 export function LoginPage() {
   const { login, status } = useAuth();
   const registrationEnabled = useRegistrationEnabled();
+  const passwordResetEnabled = useAuthConfig().data?.passwordResetEnabled === true;
+  const flash = useFlashNotice();
+  const notice = (useLocation().state as LoginNotice | null)?.notice ?? flash;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +107,8 @@ export function LoginPage() {
       }
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <FormNotice message={notice ?? null} />
+
         <Field label="Email">
           <Input
             type="email"
@@ -93,6 +128,15 @@ export function LoginPage() {
             onChange={setPassword}
           />
         </Field>
+
+        {passwordResetEnabled ? (
+          <Link
+            to="/forgot-password"
+            className="-mt-2 self-end text-sm font-semibold text-accent-ink hover:underline"
+          >
+            Lupa password?
+          </Link>
+        ) : null}
 
         <FormError message={error} />
 
@@ -209,7 +253,17 @@ export function RegisterPage() {
   );
 }
 
-function FormError({ message }: { message: string | null }) {
+export function FormNotice({ message }: { message: string | null }) {
+  if (!message) return null;
+
+  return (
+    <p className="rounded-2xl bg-pos-soft px-4 py-3 text-sm font-medium text-pos" role="status">
+      {message}
+    </p>
+  );
+}
+
+export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
 
   return (
@@ -219,7 +273,7 @@ function FormError({ message }: { message: string | null }) {
   );
 }
 
-function PasswordInput({
+export function PasswordInput({
   value,
   onChange,
   autoComplete,
@@ -262,7 +316,7 @@ const PERKS: { icon: typeof PiggyBank; text: string }[] = [
  * The frame both auth screens share: a violet panel that sells the idea, and the form.
  * Stacked on a phone (panel on top, form in a sheet-like card), side by side on desktop.
  */
-function AuthLayout({
+export function AuthLayout({
   title,
   subtitle,
   footer,

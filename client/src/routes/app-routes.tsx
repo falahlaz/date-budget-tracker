@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/app-shell';
 import { LoginPage, RegisterPage } from '@/features/auth/login-page';
+import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/password-reset-pages';
 import { BillDetailPage } from '@/features/bills/bill-detail-page';
 import { BillsPage } from '@/features/bills/bills-page';
 import { BudgetPage } from '@/features/budget/budget-page';
@@ -11,6 +12,7 @@ import { ExpenseListPage } from '@/features/expenses/expense-list-page';
 import { QuickAddSheet } from '@/features/expenses/quick-add-sheet';
 import { LoanDetailPage } from '@/features/loans/loan-detail-page';
 import { LoansPage } from '@/features/loans/loans-page';
+import { PremiumPage } from '@/features/premium/premium-page';
 import { HomePage } from '@/features/reports/home-page';
 import { WeeklyPage } from '@/features/reports/weekly-page';
 import { DepositSheet } from '@/features/savings/deposit-sheet';
@@ -87,6 +89,7 @@ function ShellRoutes() {
         <Route path="/loans/:id" element={<LoanDetailPage />} />
 
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/premium" element={<PremiumPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -102,6 +105,8 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="*"
         element={

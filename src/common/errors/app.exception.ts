@@ -34,12 +34,32 @@ export class AppException extends HttpException {
     return new AppException('UNAUTHORIZED', message);
   }
 
+  /** A wrong current password, re-asked by an already signed-in user. See ERROR_CODES. */
+  static invalidPassword(message: string): AppException {
+    return new AppException('INVALID_PASSWORD', message);
+  }
+
   static payloadTooLarge(message: string): AppException {
     return new AppException('PAYLOAD_TOO_LARGE', message);
   }
 
   static unsupportedMediaType(message: string): AppException {
     return new AppException('UNSUPPORTED_MEDIA_TYPE', message);
+  }
+
+  /**
+   * 402: the feature is Premium-only, or its free quota is used up. `details` always carries
+   * `feature` and `reason`, in that order, so a client can pick the paywall to show.
+   */
+  static premiumRequired(
+    feature: string,
+    reason: 'NOT_PREMIUM' | 'QUOTA_EXCEEDED',
+    message: string,
+  ): AppException {
+    return new AppException('PREMIUM_REQUIRED', message, [
+      { field: 'feature', constraint: feature },
+      { field: 'reason', constraint: reason },
+    ]);
   }
 
   static tooManyRequests(message: string): AppException {

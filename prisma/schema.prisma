@@ -77,6 +77,13 @@ enum BillKind {
 /// A fixed vocabulary on purpose: a bill is not tied to a wallet, and transaction
 /// categories are (they belong to a wallet type). The transaction a payment writes goes
 /// into a "Tagihan" category of whichever wallet paid it.
+/// Where a change to `users.premium_until` came from. MANUAL is the `user:premium` CLI;
+/// PAYMENT is reserved for the payment gateway (PRD fondasi A.1).
+enum PremiumGrantSource {
+  MANUAL
+  PAYMENT
+}
+
 enum BillCategory {
   CICILAN
   LANGGANAN
@@ -87,12 +94,16 @@ enum BillCategory {
 }
 
 model User {
-  id           Int      @id @default(autoincrement()) @db.UnsignedInt
-  email        String   @db.VarChar(191)
-  passwordHash String   @map("password_hash") @db.VarChar(255)
-  displayName  String   @map("display_name") @db.VarChar(100)
-  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(0)
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+  id           Int       @id @default(autoincrement()) @db.UnsignedInt
+  email        String    @db.VarChar(191)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  displayName  String    @map("display_name") @db.VarChar(100)
+  /// Premium while this is in the future; FREE when NULL or past. The plan is derived from
+  /// this one column on purpose -- a separate `plan` column could drift out of step with it
+  /// (PRD fondasi A.1). Lifetime is stored as 2099-12-31 23:59:59.
+  premiumUntil DateTime? @map("premium_until") @db.DateTime(0)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
 
   refreshTokens        RefreshToken[]
   categories           Category[]
@@ -106,6 +117,9 @@ model User {
   billPayments         BillPayment[]
   loans                Loan[]
   loanRepayments       LoanRepayment[]
+  premiumGrants        PremiumGrant[]
+  passwordResetTokens  PasswordResetToken[]
+  usageCounters        UsageCounter[]
 
   @@unique([email], map: "uq_users_email")
   @@map("users")
@@ -128,22 +142,78 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+/// Every change to `users.premium_until`, written in the same DB transaction as the change
+/// itself. Append-only: the audit trail of who was given Premium, until when, and why.
+model PremiumGrant {
+  id            Int                @id @default(autoincrement()) @db.UnsignedInt
+  userId        Int                @map("user_id") @db.UnsignedInt
+  source        PremiumGrantSource
+  previousUntil DateTime?          @map("previous_until") @db.DateTime(0)
+  /// NULL means Premium was revoked
+  newUntil      DateTime?          @map("new_until") @db.DateTime(0)
+  /// "early adopter", "tester", later a payment reference
+  note          String?            @db.VarChar(255)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.DateTime(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_grant_user")
+
+  @@index([userId, createdAt], map: "idx_grant_user")
+  @@map("premium_grants")
+}
+
+/// One-time password reset link (PRD fondasi B.2). Same storage rule as refresh tokens:
+/// only the SHA-256 of the token is kept, the raw token exists only in the email.
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement()) @db.UnsignedInt
+  userId    Int       @map("user_id") @db.UnsignedInt
+  /// sha256 hex of the reset token -- the raw token is never stored
+  tokenHash String    @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.DateTime(0)
+  /// Set when the token is redeemed, or when a newer token supersedes it.
+  usedAt    DateTime? @map("used_at") @db.DateTime(0)
+  createdAt DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_reset_user")
+
+  @@unique([tokenHash], map: "uq_reset_token_hash")
+  @@index([userId, createdAt], map: "idx_reset_user")
+  @@map("password_reset_tokens")
+}
+
+/// How many times a user has used a metered feature in one calendar month (PRD fondasi
+/// D.2). Generic on purpose: `feature` is a key of the catalogue in
+/// `src/modules/entitlements/features.ts`, so a new metered feature needs no migration.
+model UsageCounter {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId    Int      @map("user_id") @db.UnsignedInt
+  feature   String   @db.VarChar(40)
+  /// 'YYYY-MM' in APP_TZ
+  period    String   @db.Char(7)
+  used      Int      @default(0) @db.UnsignedInt
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_usage_user")
+
+  @@unique([userId, feature, period], map: "uq_usage")
+  @@map("usage_counters")
+}
+
 /// A wallet (v2 section 4). One user has many; `type` picks the engine.
 model Wallet {
-  id     Int        @id @default(autoincrement()) @db.UnsignedInt
-  userId Int        @map("user_id") @db.UnsignedInt
-  name   String     @db.VarChar(60)
-  type   WalletType
+  id         Int        @id @default(autoincrement()) @db.UnsignedInt
+  userId     Int        @map("user_id") @db.UnsignedInt
+  name       String     @db.VarChar(60)
+  type       WalletType
   /// hex identity colour shown in the switcher
-  color  String     @default("#5C63C4") @db.Char(7)
+  color      String     @default("#5C63C4") @db.Char(7)
   /// lucide-react icon name
-  icon   String?    @db.VarChar(40)
+  icon       String?    @db.VarChar(40)
   /// Exactly one per user. Enforced in a DB transaction, not by validation (v2 section 4.2).
-  isDefault  Boolean  @default(false) @map("is_default")
-  isArchived Boolean  @default(false) @map("is_archived")
-  sortOrder  Int      @default(0) @map("sort_order") @db.SmallInt
-  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(0)
-  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+  isDefault  Boolean    @default(false) @map("is_default")
+  isArchived Boolean    @default(false) @map("is_archived")
+  sortOrder  Int        @default(0) @map("sort_order") @db.SmallInt
+  createdAt  DateTime   @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt  DateTime   @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
 
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_wallet_user")
   transactions   Transaction[]
@@ -157,8 +227,8 @@ model Wallet {
 }
 
 model Category {
-  id     Int        @id @default(autoincrement()) @db.UnsignedInt
-  userId Int        @map("user_id") @db.UnsignedInt
+  id         Int        @id @default(autoincrement()) @db.UnsignedInt
+  userId     Int        @map("user_id") @db.UnsignedInt
   /// Which kind of wallet this category belongs to. Spending categories and withdrawal
   /// categories are different vocabularies, so the same name may exist in both.
   walletType WalletType @default(DATE_BUDGET) @map("wallet_type")
@@ -180,10 +250,10 @@ model Category {
 }
 
 model MonthlyBudget {
-  id       Int @id @default(autoincrement()) @db.UnsignedInt
-  userId   Int @map("user_id") @db.UnsignedInt
+  id             Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId         Int      @map("user_id") @db.UnsignedInt
   /// Budgets belong to a wallet, and only ever a DATE_BUDGET one (v2 section 10.1).
-  walletId Int @map("wallet_id") @db.UnsignedInt
+  walletId       Int      @map("wallet_id") @db.UnsignedInt
   /// 'YYYY-MM'
   period         String   @db.Char(7)
   /// whole rupiah, >= 1
@@ -308,9 +378,9 @@ model RepaymentAllocation {
   amount                  Int
   createdAt               DateTime @default(now()) @map("created_at") @db.DateTime(0)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_alloc_user")
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_alloc_user")
   /// Deleting a deposit releases its allocations (v2 section 8.7).
-  deposit Transaction @relation("AllocationDeposit", fields: [depositTransactionId], references: [id], onDelete: Cascade, map: "fk_alloc_deposit")
+  deposit    Transaction @relation("AllocationDeposit", fields: [depositTransactionId], references: [id], onDelete: Cascade, map: "fk_alloc_deposit")
   /// RESTRICT is what enforces v2 section 8.8 at the database, not just in the service:
   /// a partly repaid advance cannot be deleted out from under the deposits pointing at it.
   withdrawal Transaction @relation("AllocationWithdrawal", fields: [withdrawalTransactionId], references: [id], onDelete: Restrict, map: "fk_alloc_withdraw")

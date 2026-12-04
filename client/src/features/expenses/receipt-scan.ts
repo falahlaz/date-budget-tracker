@@ -61,6 +61,8 @@ export function scanErrorMessage(error: unknown): string {
 
   const constraint = error.details?.[0]?.constraint;
 
+  if (error.isPremiumRequired) return 'Kuota scan bulan ini sudah habis. Isi manual aja ya.';
+  if (error.status === 429) return 'Kebanyakan scan barusan. Tunggu semenit, lalu coba lagi.';
   if (error.status === 413) return 'Gambarnya kegedean. Maksimal 5 MB.';
   if (error.status === 415) return 'File-nya harus gambar JPG, PNG, atau WebP.';
   if (constraint === 'failedTransaction') return 'Bukti ini transaksi yang gagal, jadi nggak dicatat.';

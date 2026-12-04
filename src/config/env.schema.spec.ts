@@ -50,4 +50,48 @@ describe('validateEnv', () => {
   it('reports every problem in one message', () => {
     expect(() => validateEnv({})).toThrow(/DATABASE_URL[\s\S]*JWT_SECRET/);
   });
+
+  describe('mail (PRD fondasi B.1)', () => {
+    it('logs mail outside production and switches it off in production when unset', () => {
+      expect(validateEnv(base).MAIL_DRIVER).toBe('log');
+      expect(validateEnv({ ...base, NODE_ENV: 'production' }).MAIL_DRIVER).toBe('disabled');
+      expect(validateEnv({ ...base, NODE_ENV: 'production', MAIL_DRIVER: '' }).MAIL_DRIVER).toBe(
+        'disabled',
+      );
+    });
+
+    it('refuses MAIL_DRIVER=log in production, where reset emails would only be logged', () => {
+      expect(() => validateEnv({ ...base, NODE_ENV: 'production', MAIL_DRIVER: 'log' })).toThrow(
+        /MAIL_DRIVER=log is not allowed in production/,
+      );
+    });
+
+    it('requires the key, the sender and the public URL for resend, all listed at once', () => {
+      expect(() => validateEnv({ ...base, MAIL_DRIVER: 'resend' })).toThrow(
+        /RESEND_API_KEY[\s\S]*MAIL_FROM[\s\S]*APP_PUBLIC_URL/,
+      );
+
+      const env = validateEnv({
+        ...base,
+        NODE_ENV: 'production',
+        MAIL_DRIVER: 'resend',
+        RESEND_API_KEY: 're_test',
+        MAIL_FROM: 'Tanggal Tua <noreply@example.com>',
+        APP_PUBLIC_URL: 'https://tanggaltua.example/',
+      });
+      expect(env.MAIL_DRIVER).toBe('resend');
+      expect(env.APP_PUBLIC_URL).toBe('https://tanggaltua.example');
+    });
+
+    it('defaults APP_PUBLIC_URL to localhost on the configured port', () => {
+      expect(validateEnv({ ...base, PORT: '8080' }).APP_PUBLIC_URL).toBe('http://localhost:8080');
+    });
+  });
+
+  it('accepts an empty PREMIUM_CONTACT_URL as unset and rejects a non-URL', () => {
+    expect(validateEnv({ ...base, PREMIUM_CONTACT_URL: '' }).PREMIUM_CONTACT_URL).toBeUndefined();
+    expect(() => validateEnv({ ...base, PREMIUM_CONTACT_URL: 'not a url' })).toThrow(
+      /PREMIUM_CONTACT_URL/,
+    );
+  });
 });
