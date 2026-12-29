@@ -46,12 +46,12 @@ export function WalletSwitcher() {
         onClick={() => setOpen(true)}
         aria-label={`Dompet aktif: ${activeWallet.name}. Ganti dompet`}
         className={cn(
-          'flex min-h-11 min-w-0 shrink items-center gap-1.5 rounded-sm px-2 text-left',
-          'transition-colors duration-[var(--t-fast)] ease-out hover:bg-surface-2 active:scale-[0.97]',
+          'flex min-h-11 min-w-0 shrink items-center gap-2 rounded-full border border-line/70 bg-surface py-1 pr-3.5 pl-1.5 text-left shadow-sm',
+          'transition-[border-color,transform] duration-[var(--t-fast)] ease-out hover:border-line-strong active:scale-[0.97]',
         )}
       >
         <WalletDot wallet={activeWallet} />
-        <span className="min-w-0 truncate text-[13px] font-semibold text-ink">
+        <span className="min-w-0 truncate text-sm font-semibold text-ink">
           {activeWallet.name}
         </span>
         <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
@@ -124,11 +124,11 @@ function WalletDot({ wallet }: { wallet: Wallet }) {
     <span
       aria-hidden
       className={cn(
-        'grid h-6 w-6 shrink-0 place-items-center rounded-full',
+        'grid h-8 w-8 shrink-0 place-items-center rounded-full',
         wallet.type === 'SAVINGS' ? 'bg-pos-soft text-pos' : 'bg-accent-soft text-accent-ink',
       )}
     >
-      <Icon className="h-3.5 w-3.5" />
+      <Icon className="h-4 w-4" />
     </span>
   );
 }
@@ -176,7 +176,7 @@ function WalletRow({
           <span className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-ink">{wallet.name}</span>
             {wallet.isDefault ? (
-              <span className="shrink-0 font-mono text-[9px] tracking-[0.1em] text-ink-3 uppercase">
+              <span className="shrink-0 font-mono text-[11px] text-ink-3">
                 Utama
               </span>
             ) : null}

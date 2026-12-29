@@ -18,11 +18,11 @@ export function Chip({ selected, accent, ghost, className, children, ...props }:
       type="button"
       aria-pressed={selected}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-sm border px-3.5 text-sm font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium',
         'transition-[background-color,border-color,color,transform] duration-[var(--t-fast)] ease-out active:scale-[0.96]',
         selected
-          ? 'border-accent bg-accent-soft text-accent-ink'
-          : 'border-line bg-surface-2 text-ink-2 hover:border-line-strong',
+          ? 'border-accent bg-accent text-accent-on shadow-[0_6px_16px_-8px_var(--accent)]'
+          : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink',
         ghost && !selected && 'border-dashed bg-transparent',
         className,
       )}
@@ -31,7 +31,7 @@ export function Chip({ selected, accent, ghost, className, children, ...props }:
       {accent ? (
         <span
           aria-hidden
-          className="h-[7px] w-[7px] shrink-0 rounded-full"
+          className="h-2 w-2 shrink-0 rounded-full ring-2 ring-white/60"
           style={{ backgroundColor: accent }}
         />
       ) : null}

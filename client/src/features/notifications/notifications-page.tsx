@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingBlock } from '@/components/ui/feedback';
 import { Segmented } from '@/components/ui/section';
 import { ApiError } from '@/lib/api';
 import { formatDayShort, formatRupiah } from '@/lib/format';
+import { useHideAmounts } from '@/lib/privacy';
 import type { PaymentNotification } from '@/types/api';
 import { ConfirmSheet } from './confirm-sheet';
 import {
@@ -82,6 +83,9 @@ function NotificationCard({
 }) {
   const dismiss = useDismissNotification();
   const split = useSplitNotification();
+  const { hidden } = useHideAmounts();
+  // The original text spells the amount out, so hide-amounts mode has to reach it too.
+  const mask = (text: string) => (hidden ? text.replace(/\d/g, '•') : text);
 
   const run = async (action: Promise<void>, done: string) => {
     try {
@@ -115,8 +119,8 @@ function NotificationCard({
           {item.messages.map((message) => (
             <li key={message.id} className="rounded-sm bg-surface-2 p-2.5">
               <p className="label-micro mb-1">{SOURCE_LABELS[message.source]}</p>
-              <p className="font-medium break-words">{message.title}</p>
-              <p className="break-words whitespace-pre-line">{message.body}</p>
+              <p className="font-medium break-words">{mask(message.title)}</p>
+              <p className="break-words whitespace-pre-line">{mask(message.body)}</p>
               {message.id !== item.id ? (
                 <button
                   type="button"

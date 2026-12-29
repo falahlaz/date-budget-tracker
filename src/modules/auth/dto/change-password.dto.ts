@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsNewPassword } from './new-password';
 
 export class ChangePasswordDto {
   @ApiProperty()
@@ -8,9 +9,6 @@ export class ChangePasswordDto {
   @MaxLength(200)
   currentPassword!: string;
 
-  @ApiProperty({ minLength: 8 })
-  @IsString()
-  @MinLength(8, { message: 'newPassword must be at least 8 characters' })
-  @MaxLength(200)
+  @IsNewPassword()
   newPassword!: string;
 }

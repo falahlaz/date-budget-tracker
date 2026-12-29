@@ -79,7 +79,7 @@ export function ExpenseDetailPage() {
       </div>
 
       <Card className="mb-7">
-        <div className="label-micro mb-2 text-[10px] tracking-[0.14em]">
+        <div className="label-micro mb-2 text-[11px]">
           {expense.dayType === 'WEEKEND' ? 'Weekend' : 'Hari kerja'} · Minggu ke-{expense.weekIndex}
         </div>
         <p className={cn('amount-display text-[32px]', isIncome ? 'text-pos' : 'text-ink')}>
@@ -228,7 +228,7 @@ export function ExpenseDetailPage() {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="label-micro text-[10px] tracking-[0.14em]">{label}</dt>
+      <dt className="label-micro text-[11px]">{label}</dt>
       <dd className="mt-1.5 break-words font-medium text-ink">{value}</dd>
     </div>
   );

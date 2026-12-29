@@ -84,7 +84,7 @@ export function BillDetailPage() {
       </div>
 
       <Card className="mb-7">
-        <div className="label-micro mb-2 text-[10px] tracking-[0.14em]">
+        <div className="label-micro mb-2 text-[11px]">
           {BILL_KIND_LABELS[bill.kind] === BILL_CATEGORY_LABELS[bill.category]
             ? BILL_KIND_LABELS[bill.kind]
             : `${BILL_KIND_LABELS[bill.kind]} · ${BILL_CATEGORY_LABELS[bill.category]}`}

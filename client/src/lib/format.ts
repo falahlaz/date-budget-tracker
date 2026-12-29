@@ -6,6 +6,11 @@
  * UI -- colour alone is never the signal (PRD 11).
  */
 
+import { amountsHidden } from './privacy';
+
+/** What an amount reads as while hide-amounts mode is on (see privacy.ts). */
+export const MASKED_AMOUNT = '•••••';
+
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
   currency: 'IDR',
@@ -17,6 +22,7 @@ const plain = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
 
 /** `Rp 1.250.000`, or `-Rp 1.250.000` when negative. */
 export function formatRupiah(amount: number): string {
+  if (amountsHidden()) return `Rp ${MASKED_AMOUNT}`;
   // Intl renders IDR as "Rp 1.250.000" with a non-breaking space; normalise it so the
   // string is predictable to test and to search.
   return rupiah.format(amount).replace(/ /g, ' ');
@@ -24,6 +30,7 @@ export function formatRupiah(amount: number): string {
 
 /** `1.250.000` without the currency prefix, for tight table cells. */
 export function formatAmount(amount: number): string {
+  if (amountsHidden()) return MASKED_AMOUNT;
   return plain.format(amount);
 }
 
@@ -34,6 +41,7 @@ export function formatAmount(amount: number): string {
  * away.
  */
 export function formatCompactRupiah(amount: number): string {
+  if (amountsHidden()) return `Rp ${MASKED_AMOUNT}`;
   const sign = amount < 0 ? '-' : '';
   const value = Math.abs(amount);
 

@@ -3,14 +3,27 @@ process.env.DATABASE_URL =
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'a'.repeat(64);
 process.env.SCAN_MAX_UPLOAD_MB = '1';
 
-import { INestApplication } from '@nestjs/common';
+import { Global, INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AllExceptionsFilter } from '@/common/filters/all-exceptions.filter';
 import { buildValidationPipe } from '@/common/pipes/validation.pipe';
+import { ClockModule } from '@/common/clock/clock.module';
 import { ConfigModule } from '@/config/config.module';
+import { UsageService } from '@/modules/entitlements/usage.service';
 import { OcrService } from './ocr.service';
 import { ScanModule } from './scan.module';
+
+const QUOTA = { used: 1, limit: 10, resetsOn: '2027-01-01' };
+const usage = {
+  reserve: jest.fn(async () => ({ feature: 'receipt_scan', period: '2026-12', snapshot: QUOTA })),
+  release: jest.fn(async () => undefined),
+};
+
+/** Stands in for the global EntitlementsModule, so the quota needs no database here. */
+@Global()
+@Module({ providers: [{ provide: UsageService, useValue: usage }], exports: [UsageService] })
+class StubEntitlementsModule {}
 
 /**
  * The HTTP layer on its own -- multipart parsing, the size limit, validation and the error
@@ -24,12 +37,19 @@ describe('POST /api/transactions/scan', () => {
   const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [ConfigModule, ScanModule] })
+    const moduleRef = await Test.createTestingModule({
+      imports: [ConfigModule, ClockModule, StubEntitlementsModule, ScanModule],
+    })
       .overrideProvider(OcrService)
       .useValue({ recognize })
       .compile();
 
     app = moduleRef.createNestApplication();
+    // Stands in for JwtAuthGuard: the scan endpoint charges a quota to the signed-in user.
+    app.use((req: { user?: object }, _res: unknown, next: () => void) => {
+      req.user = { id: 1, premiumUntil: null };
+      next();
+    });
     app.setGlobalPrefix('api');
     app.useGlobalPipes(buildValidationPipe());
     app.useGlobalFilters(new AllExceptionsFilter());
@@ -40,7 +60,11 @@ describe('POST /api/transactions/scan', () => {
     await app.close();
   });
 
-  beforeEach(() => recognize.mockReset());
+  beforeEach(() => {
+    recognize.mockReset();
+    usage.reserve.mockClear();
+    usage.release.mockClear();
+  });
 
   const post = () => request(app.getHttpServer()).post('/api/transactions/scan');
 
@@ -85,5 +109,32 @@ describe('POST /api/transactions/scan', () => {
       .expect(413);
 
     expect(response.body.error).toBe('PAYLOAD_TOO_LARGE');
+  });
+
+  it('reserves one unit of quota and reports it with the result', async () => {
+    recognize.mockResolvedValue('Rincian Transaksi\nGoogle One\n-Rp35.520\n11 September 2026');
+
+    const response = await post()
+      .field('provider', 'JAGO')
+      .attach('file', PNG, 'a.png')
+      .expect(200);
+
+    expect(response.body.quota).toEqual(QUOTA);
+    expect(usage.reserve).toHaveBeenCalledTimes(1);
+    expect(usage.release).not.toHaveBeenCalled();
+  });
+
+  it('gives the unit back when the scan fails', async () => {
+    recognize.mockResolvedValue('nothing that looks like an amount');
+
+    await post().field('provider', 'JAGO').attach('file', PNG, 'a.png').expect(422);
+
+    expect(usage.reserve).toHaveBeenCalledTimes(1);
+    expect(usage.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('charges nothing for a request refused by validation before the handler runs', async () => {
+    await post().field('provider', 'OVO').attach('file', PNG, 'a.png').expect(422);
+    expect(usage.reserve).not.toHaveBeenCalled();
   });
 });

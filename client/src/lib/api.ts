@@ -14,8 +14,29 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 
+  /** The session is gone. Not a wrong re-typed password, which is a 401 of its own. */
   get isUnauthorized(): boolean {
-    return this.status === 401;
+    return this.status === 401 && this.code !== 'INVALID_PASSWORD';
+  }
+
+  /** A wrong current password on change-password or delete-account. */
+  get isInvalidPassword(): boolean {
+    return this.status === 401 && this.code === 'INVALID_PASSWORD';
+  }
+
+  /** 402: a Premium-only feature, or a used-up quota (PRD fondasi A.1). */
+  get isPremiumRequired(): boolean {
+    return this.status === 402 && this.code === 'PREMIUM_REQUIRED';
+  }
+
+  /** Which feature a 402 is about, from `details`. */
+  get premiumFeature(): string | undefined {
+    return this.details?.find((detail) => detail.field === 'feature')?.constraint;
+  }
+
+  /** `NOT_PREMIUM` or `QUOTA_EXCEEDED`, from `details`. */
+  get premiumReason(): string | undefined {
+    return this.details?.find((detail) => detail.field === 'reason')?.constraint;
   }
 }
 
@@ -83,6 +104,19 @@ async function performRefresh(): Promise<boolean> {
  * refresh, exactly one would succeed and the rest would 401 -- clearing the very token the
  * winner had just stored and signing the user out mid-session.
  */
+/**
+ * Whether a 401 is a wrong re-typed password rather than an expired token. Reads a clone,
+ * so the body is still there for the error that follows.
+ */
+async function isInvalidPassword(response: Response): Promise<boolean> {
+  try {
+    const body = (await response.clone().json()) as Partial<ApiErrorBody>;
+    return body.error === 'INVALID_PASSWORD';
+  } catch {
+    return false;
+  }
+}
+
 function refreshSession(): Promise<boolean> {
   inFlightRefresh ??= performRefresh().finally(() => {
     inFlightRefresh = null;
@@ -97,6 +131,8 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** Set for multipart uploads, where the browser must choose the Content-Type itself. */
   raw?: boolean;
+  /** Read the body as a file rather than JSON, for downloads. */
+  blob?: boolean;
 }
 
 /**
@@ -131,7 +167,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   let response = await send();
 
-  if (response.status === 401 && (await refreshSession())) {
+  if (response.status === 401 && !(await isInvalidPassword(response)) && (await refreshSession())) {
     response = await send();
   }
 
@@ -142,6 +178,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   if (response.status === 204) return undefined as T;
+  if (options.blob) return (await response.blob()) as T;
 
   return (await response.json()) as T;
 }
@@ -151,8 +188,10 @@ export const api = {
   post: <T>(path: string, body?: unknown) => request<T>(path, { method: 'POST', body }),
   put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
   patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body }),
-  delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+  delete: <T>(path: string, body?: unknown) => request<T>(path, { method: 'DELETE', body }),
   upload: <T>(path: string, form: FormData) => request<T>(path, { method: 'POST', body: form, raw: true }),
+  /** A file download: bearer-authenticated like everything else, so not a plain <a href>. */
+  download: (path: string) => request<Blob>(path, { blob: true }),
   refreshSession,
 };
 

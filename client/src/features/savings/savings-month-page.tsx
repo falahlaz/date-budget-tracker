@@ -194,7 +194,7 @@ function WithdrawalRow({ withdrawal }: { withdrawal: SavingsWithdrawalRow }) {
           {withdrawal.expectedReturn ? (
             <span
               className={cn(
-                'rounded-xs px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] uppercase',
+                'rounded-xs px-1.5 py-0.5 font-mono text-[11px]',
                 withdrawal.settled ? 'bg-pos-soft text-pos' : 'bg-neg-soft text-neg',
               )}
             >

@@ -32,6 +32,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw AppException.unauthorized('account no longer exists');
     }
 
-    return { id: user.id, email: user.email, displayName: user.displayName };
+    return {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      premiumUntil: user.premiumUntil,
+    };
   }
 }

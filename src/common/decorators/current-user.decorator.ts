@@ -5,6 +5,8 @@ export interface AuthenticatedUser {
   id: number;
   email: string;
   displayName: string;
+  /** Premium while in the future (PRD fondasi A.1). Read fresh on every request. */
+  premiumUntil: Date | null;
 }
 
 /**

@@ -44,11 +44,11 @@ export function BillsHomeCard() {
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="flex w-full items-center gap-3 rounded-lg border border-dashed border-line px-4 py-3.5 text-left text-[13px] text-ink-2 transition-colors hover:border-line-strong"
+          className="flex w-full items-center gap-3 rounded-lg border border-dashed border-line-strong bg-surface/50 px-4 py-4 text-left text-[13px] text-ink-2 transition-colors hover:border-accent hover:bg-accent-soft"
         >
           <ReceiptText className="h-5 w-5 shrink-0 text-ink-3" aria-hidden />
           <span className="flex-1">Catat tagihan bulanan lo di sini, biar nggak kelewat.</span>
-          <span className="font-medium text-accent-ink">Tambah</span>
+          <span className="font-semibold text-accent-ink">Tambah</span>
         </button>
         <BillSheet open={creating} onClose={() => setCreating(false)} bill={null} />
       </section>
@@ -68,7 +68,7 @@ export function BillsHomeCard() {
         action={<SectionLink onClick={() => navigate('/bills')}>Semua</SectionLink>}
       />
 
-      <Card className="px-4 py-3">
+      <Card className="px-4 py-4">
         {summary.monthlyCount > 0 ? (
           <p className="mb-1.5 text-[12px] text-ink-3">
             Total tagihan bulan ini{' '}
@@ -102,7 +102,7 @@ export function BillsHomeCard() {
           <button
             type="button"
             onClick={() => navigate('/bills')}
-            className="w-full border-t border-line pt-3 text-center text-xs font-medium text-accent-ink"
+            className="w-full border-t border-line pt-3 text-center text-xs font-semibold text-accent-ink"
           >
             +{pending.length - SHOWN} tagihan lagi
           </button>
