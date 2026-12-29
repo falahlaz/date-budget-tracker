@@ -12,6 +12,7 @@ import { ExpenseListPage } from '@/features/expenses/expense-list-page';
 import { QuickAddSheet } from '@/features/expenses/quick-add-sheet';
 import { LoanDetailPage } from '@/features/loans/loan-detail-page';
 import { LoansPage } from '@/features/loans/loans-page';
+import { NotificationsPage } from '@/features/notifications/notifications-page';
 import { PremiumPage } from '@/features/premium/premium-page';
 import { HomePage } from '@/features/reports/home-page';
 import { WeeklyPage } from '@/features/reports/weekly-page';
@@ -87,6 +88,9 @@ function ShellRoutes() {
         {/* Loans belong to the user too; the money they move lives in wallets. */}
         <Route path="/loans" element={<LoansPage />} />
         <Route path="/loans/:id" element={<LoanDetailPage />} />
+
+        {/* What the phone sent in; the user's, whichever wallet is open. */}
+        <Route path="/notifications" element={<NotificationsPage />} />
 
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/premium" element={<PremiumPage />} />

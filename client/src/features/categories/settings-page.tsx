@@ -12,6 +12,7 @@ import { SectionHead, Segmented } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
 import { DataAccountSection } from '@/features/account/data-account-section';
 import { useAuth } from '@/features/auth/auth-context';
+import { DeviceTokensSection } from '@/features/notifications/device-tokens-section';
 import { PlanBadge } from '@/features/premium/plan-badge';
 import { WALLET_TYPE_LABELS } from '@/features/wallets/wallet-type';
 import { ApiError, api } from '@/lib/api';
@@ -162,6 +163,8 @@ export function SettingsPage() {
           </ul>
         )}
       </section>
+
+      <DeviceTokensSection />
 
       <section className="mb-7">
         <SectionHead title="Akun" />

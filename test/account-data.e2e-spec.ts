@@ -120,6 +120,23 @@ async function fillEveryTable(harness: Harness, userId: number, storage: Storage
   await prisma.passwordResetToken.create({
     data: { userId, tokenHash: `${tag}-reset`.padEnd(64, '0'), expiresAt: new Date('2027-01-01') },
   });
+  await prisma.deviceToken.create({
+    data: { userId, name: 'HP', tokenHash: `${tag}-device`.padEnd(64, '0') },
+  });
+  const notification = {
+    userId,
+    title: 'Bayar',
+    body: 'Rp25.000',
+    postedAt: occurredOn,
+    kind: 'SPEND',
+    amount: 25_000,
+  } as const;
+  const first = await prisma.paymentNotification.create({
+    data: { ...notification, source: 'GOPAY', status: 'RECORDED', transactionId: spend.id },
+  });
+  await prisma.paymentNotification.create({
+    data: { ...notification, source: 'JAGO', status: 'MERGED', mergedIntoId: first.id },
+  });
   await prisma.usageCounter.create({
     data: { userId, feature: 'receipt_scan', period: '2026-12', used: 3 },
   });

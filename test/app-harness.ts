@@ -146,6 +146,8 @@ export async function createHarness(
  * wallets, so wallets cannot go before them.
  */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
+  await prisma.paymentNotification.deleteMany();
+  await prisma.deviceToken.deleteMany();
   await prisma.loanRepayment.deleteMany();
   await prisma.loan.deleteMany();
   await prisma.billPayment.deleteMany();

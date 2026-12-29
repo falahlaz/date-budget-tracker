@@ -13,6 +13,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { ReceiptsModule } from './modules/receipts/receipts.module';
 import { ScanModule } from './modules/scan/scan.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { HealthModule } from './modules/health/health.module';
 import { LoansModule } from './modules/loans/loans.module';
@@ -63,6 +64,7 @@ import { WalletsModule } from './modules/wallets/wallets.module';
     ScanModule,
     BillsModule,
     LoansModule,
+    NotificationsModule,
     ReportsModule,
     HealthModule,
   ],

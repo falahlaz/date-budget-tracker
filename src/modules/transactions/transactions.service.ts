@@ -57,7 +57,12 @@ export class TransactionsService {
     private readonly wallets: WalletsService,
   ) {}
 
-  async create(userId: number, dto: CreateTransactionDto): Promise<TransactionWithRelations> {
+  /** Pass `client` to make the write part of a transaction the caller already has open. */
+  async create(
+    userId: number,
+    dto: CreateTransactionDto,
+    client?: Prisma.TransactionClient,
+  ): Promise<TransactionWithRelations> {
     const occurredOn = this.assertUsableDate(dto.occurredOn);
     await this.assertCategoryOwned(userId, dto.categoryId ?? null);
 
@@ -73,7 +78,7 @@ export class TransactionsService {
     assertCreatableHere(kind);
     this.assertNoCategoryOnIncome(kind, dto.categoryId ?? null);
 
-    return this.prisma.$transaction(async (tx) => {
+    const write = async (tx: Prisma.TransactionClient): Promise<TransactionWithRelations> => {
       const expense = await tx.transaction.create({
         data: {
           userId,
@@ -94,7 +99,9 @@ export class TransactionsService {
 
       await this.cache.invalidateFrom(wallet.id, periodOf(occurredOn), tx);
       return expense;
-    });
+    };
+
+    return client ? write(client) : this.prisma.$transaction(write);
   }
 
   async findOne(userId: number, id: number): Promise<TransactionWithRelations> {

@@ -155,6 +155,7 @@ src/
       engine/        compute-savings.ts · allocate-fifo.ts · delay.ts  ← the savings half
     receipts/        view/delete existing receipts, storage abstraction
     scan/            receipt OCR (GoPay, BCA, Jago) that prefills quick add; stores nothing
+    notifications/   payment notifications from the phone: device tokens, parsing, pairing
     reports/
       engine/        calendar.ts · compute-month.ts · aggregate.ts  ← the heart
   cli/               user:create
@@ -167,6 +168,7 @@ client/src/
     expenses/        quick add, history, detail
     reports/         home, week, month (date budget)
     budget/          monthly budget
+    notifications/   Perlu dicek, history, and the device tokens in Settings
     categories/      settings, category picker
   lib/               api client, formatting, query keys, WIB date helpers
 ```
@@ -309,6 +311,51 @@ carryOut == monthlyBudget + carryIn − totalSpent − transferOut + transferIn
 
 Transfers carry no category and appear in no category, merchant or payment-method
 breakdown.
+
+---
+
+## Payment notifications
+
+An Android phone can forward GoPay and Jago notifications, so a payment gets in without
+being typed. A PWA cannot read other apps' notifications; MacroDroid does it instead.
+
+```
+POST /api/ingest/notifications?source=GOPAY|JAGO&at=<epoch>   device token, text/plain body
+GET  /api/payment-notifications?view=review|history
+POST /api/payment-notifications/:id/confirm | dismiss | split
+GET | POST | DELETE /api/device-tokens
+```
+
+**Only known wording is recorded unattended.** `PAYMENT_TEMPLATES` in
+`src/modules/notifications/parser/parse-notification.ts` holds the exact text of each app's
+successful payment. It ships **empty**, so for now every payment waits under *Perlu dicek*.
+Add a template only from a real notification, with that text (names masked) as its test.
+
+**One payment, two notifications, one transaction.** A GoPay payment funded by Jago can
+notify from both apps. Same amount, different app, at most five minutes apart
+(`PAIR_WINDOW_MS`) is one payment, whichever arrives first, and GoPay's merchant wins. Two
+notifications from the *same* app are two payments. Jago paying GoPay with no GoPay half
+is never recorded unattended, because it may be a top up.
+
+Text without an amount, or carrying a one-time code, is dropped and never stored.
+
+### Setting up the phone
+
+1. In the app: Pengaturan → Catat otomatis → **+**, and copy the token. It is shown once.
+2. In MacroDroid, make one macro per app (GoPay, Jago). Trigger: *Notification Received*,
+   that app only, any content.
+3. Action: *HTTP Request*, `POST`, with
+   - URL `https://<your-domain>/api/ingest/notifications?source=GOPAY&at={system_time_ms}`
+     (`source=JAGO` in the other macro)
+   - header `Authorization` = `Bearer <token>`
+   - content type `text/plain`
+   - body: the notification title, a line break, then the notification text
+4. Insert the title, text and time from MacroDroid's magic text picker instead of typing
+   them; the names differ between versions. A missing or invalid `at` just means "now".
+5. Exempt MacroDroid from battery optimisation, or Android will stop it in the background.
+
+A notification that arrives while the phone is offline is lost unless MacroDroid retries it.
+Never commit a token or put it in an issue. Revoke a lost phone's token in Pengaturan.
 
 ---
 
@@ -460,7 +507,8 @@ model with a `userId` column is not added to it.
 
 ## Security notes
 
-- Every endpoint except login, refresh, health, auth config and forgot/reset password requires a bearer token, and **every
+- Every endpoint except login, refresh, health, auth config and forgot/reset password requires a
+  bearer token (the ingest one a device token), and **every
   query is scoped by `user_id`**.
 - Refresh tokens are stored only as SHA-256 digests, rotated on every use, and revoked
   wholesale when the password changes. The cookie is httpOnly and scoped to `/api/auth`.
@@ -474,6 +522,8 @@ model with a `userId` column is not added to it.
   prefilled form and presses Simpan.
 - Receipt images are streamed through an authenticated, ownership-checked endpoint. They are
   never exposed via static middleware.
+- A device token can only post notifications; it cannot read anything. It is stored as a
+  SHA-256 digest and stays valid until revoked — changing the password does not revoke it.
 - Login is rate limited to 5 attempts per 15 minutes per IP. Forgot/reset password and
   account deletion share that limit.
 - A wrong *re-typed* password (change password, delete account) answers

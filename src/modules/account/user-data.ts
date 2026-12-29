@@ -10,6 +10,11 @@ import { Prisma } from '@prisma/client';
  * A new model with a `userId` column must be added here; a test fails until it is.
  */
 export const USER_TABLES = [
+  {
+    model: 'PaymentNotification',
+    delegate: 'paymentNotification',
+    exportAs: 'paymentNotifications',
+  },
   { model: 'LoanRepayment', delegate: 'loanRepayment', exportAs: 'loanRepayments' },
   { model: 'Loan', delegate: 'loan', exportAs: 'loans' },
   { model: 'BillPayment', delegate: 'billPayment', exportAs: 'billPayments' },
@@ -28,6 +33,7 @@ export const USER_TABLES = [
   { model: 'PremiumGrant', delegate: 'premiumGrant', exportAs: 'premiumGrants' },
   { model: 'RefreshToken', delegate: 'refreshToken', exportAs: null },
   { model: 'PasswordResetToken', delegate: 'passwordResetToken', exportAs: null },
+  { model: 'DeviceToken', delegate: 'deviceToken', exportAs: null },
   { model: 'UsageCounter', delegate: 'usageCounter', exportAs: null },
 ] as const;
 
@@ -47,6 +53,7 @@ export const EXPORT_ORDER: ExportKey[] = [
   'loans',
   'loanRepayments',
   'receipts',
+  'paymentNotifications',
   'premiumGrants',
 ];
 

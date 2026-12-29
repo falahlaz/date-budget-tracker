@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState, ErrorState, LoadingBlock, Meter, Skeleton } from '@/components/ui/feedback';
+import { NotificationsHomeCard } from '@/features/notifications/notifications-home-card';
 import { HideAmountsToggle, MoneyHero } from '@/components/ui/money';
 import { BillsHomeCard } from '@/features/bills/bills-home-card';
 import { LoansHomeCard } from '@/features/loans/loans-home-card';
@@ -43,6 +44,7 @@ export function SavingsHomePage() {
           description="Pasang nominal dan tenggat, dan tiap bulan bakal punya angka yang harus dikejar."
           action={<Button onClick={() => setEditing(true)}>Pasang target</Button>}
         />
+        <NotificationsHomeCard />
         <BillsHomeCard />
         <LoansHomeCard />
         <RecentActivity />
@@ -74,6 +76,7 @@ export function SavingsHomePage() {
         <AdvanceCard goal={goal} onSettle={() => setSettling(true)} />
       ) : null}
       <ProjectionCard goal={goal} />
+      <NotificationsHomeCard />
       <BillsHomeCard />
       <LoansHomeCard />
       <RecentActivity />

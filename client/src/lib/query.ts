@@ -47,6 +47,10 @@ export const queryKeys = {
   // Loans belong to the user too; the money they move lives in wallets.
   loans: ['loans'] as const,
   loan: (id: number) => ['loan', id] as const,
+
+  // Payment notifications sent in by the user's phone.
+  notifications: (view: string) => ['notifications', view] as const,
+  deviceTokens: ['device-tokens'] as const,
 };
 
 export function createQueryClient(): QueryClient {
@@ -85,5 +89,7 @@ export async function invalidateReports(client: QueryClient): Promise<void> {
     client.invalidateQueries({ queryKey: ['bill'] }),
     client.invalidateQueries({ queryKey: ['loans'] }),
     client.invalidateQueries({ queryKey: ['loan'] }),
+    // The history says whether what it recorded still exists.
+    client.invalidateQueries({ queryKey: ['notifications'] }),
   ]);
 }

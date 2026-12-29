@@ -9,6 +9,7 @@ import { HideAmountsToggle, Money, TONE_FILL, toneFor, type MoneyTone } from '@/
 import { useAuth } from '@/features/auth/auth-context';
 import { BillsHomeCard } from '@/features/bills/bills-home-card';
 import { LoansHomeCard } from '@/features/loans/loans-home-card';
+import { NotificationsHomeCard } from '@/features/notifications/notifications-home-card';
 import { SectionHead, SectionLink } from '@/components/ui/section';
 import { useExpenses } from '@/features/expenses/hooks';
 import { ExpenseRow } from '@/features/expenses/expense-row';
@@ -56,6 +57,7 @@ export function HomePage() {
       ) : (
         <NoBudgetNotice period={period} />
       )}
+      <NotificationsHomeCard />
       <BillsHomeCard />
       <LoansHomeCard />
       <RecentExpenses />
