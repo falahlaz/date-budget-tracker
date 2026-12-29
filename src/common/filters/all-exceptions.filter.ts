@@ -74,6 +74,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return this.describeMulter(exception);
     }
 
+    // A body parser running as middleware throws before Nest can wrap it.
+    if (isBodyTooLarge(exception)) {
+      return {
+        status: HttpStatus.PAYLOAD_TOO_LARGE,
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'the request body is larger than the allowed maximum',
+      };
+    }
+
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const payload = exception.getResponse();
@@ -136,4 +145,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
     return undefined;
   }
+}
+
+function isBodyTooLarge(exception: unknown): boolean {
+  return exception instanceof Error && 'type' in exception && exception.type === 'entity.too.large';
 }

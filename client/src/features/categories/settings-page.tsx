@@ -8,6 +8,7 @@ import { Field, Input } from '@/components/ui/input';
 import { SectionHead, Segmented } from '@/components/ui/section';
 import { Sheet } from '@/components/ui/sheet';
 import { useAuth } from '@/features/auth/auth-context';
+import { DeviceTokensSection } from '@/features/notifications/device-tokens-section';
 import { WALLET_TYPE_LABELS } from '@/features/wallets/wallet-type';
 import { ApiError, api } from '@/lib/api';
 import { useTheme, type ThemePreference } from '@/lib/theme';
@@ -142,6 +143,8 @@ export function SettingsPage() {
           </ul>
         )}
       </section>
+
+      <DeviceTokensSection />
 
       <section className="mb-7">
         <SectionHead title="Akun" />

@@ -583,3 +583,48 @@ export interface LoanRepayResult {
   transactionId: number;
   amount: number;
 }
+
+export type NotificationSource = 'GOPAY' | 'JAGO';
+
+/** Why the server did not record a notification by itself. */
+export type NotificationReason =
+  | 'UNKNOWN_FORMAT'
+  | 'JAGO_TO_GOPAY'
+  | 'TOP_UP'
+  | 'INCOME'
+  | 'PROMO'
+  | 'FAILED'
+  | 'RECORD_FAILED'
+  | 'SPLIT'
+  | 'DISMISSED';
+
+/** One payment, seen through one notification or through GoPay's and Jago's together. */
+export interface PaymentNotification {
+  id: number;
+  source: NotificationSource;
+  status: 'NEEDS_REVIEW' | 'RECORDED' | 'IGNORED';
+  reason: NotificationReason | null;
+  kind: 'SPEND' | 'INCOME' | 'TOP_UP';
+  amount: number;
+  merchant: string | null;
+  paymentMethod: PaymentMethod | null;
+  postedAt: string;
+  occurredOn: string;
+  suggestedCategoryId: number | null;
+  /** Null when nothing was recorded, or the transaction has since been deleted. */
+  transactionId: number | null;
+  messages: {
+    id: number;
+    source: NotificationSource;
+    title: string;
+    body: string;
+    postedAt: string;
+  }[];
+}
+
+export interface DeviceToken {
+  id: number;
+  name: string;
+  lastUsedAt: string | null;
+  createdAt: string;
+}

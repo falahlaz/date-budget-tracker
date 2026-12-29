@@ -85,6 +85,16 @@ const EXPECTED_ROUTES = [
   'POST /api/categories',
   'PATCH /api/categories/:id',
   'DELETE /api/categories/:id',
+
+  // Payment notifications: one door for the phone, the rest for the signed-in user.
+  'POST /api/ingest/notifications',
+  'GET /api/device-tokens',
+  'POST /api/device-tokens',
+  'DELETE /api/device-tokens/:id',
+  'GET /api/payment-notifications',
+  'POST /api/payment-notifications/:id/confirm',
+  'POST /api/payment-notifications/:id/dismiss',
+  'POST /api/payment-notifications/:id/split',
 ];
 
 describe('AppModule wiring', () => {

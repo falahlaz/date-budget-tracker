@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AppModule } from '@/app.module';
@@ -62,13 +62,20 @@ export const TEST_USER = {
  * mean anything against actual SQL.
  */
 export async function createHarness(
-  options: { login?: boolean; today?: string } = {},
+  options: {
+    login?: boolean;
+    today?: string;
+    /** Last chance to override providers before the app is compiled. */
+    configure?: (builder: TestingModuleBuilder) => void;
+  } = {},
 ): Promise<Harness> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
 
   if (options.today) {
     builder.overrideProvider(ClockService).useValue(new FixedClock(options.today));
   }
+
+  options.configure?.(builder);
 
   const moduleRef = await builder.compile();
 
@@ -116,6 +123,8 @@ export async function createHarness(
  * wallets, so wallets cannot go before them.
  */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
+  await prisma.paymentNotification.deleteMany();
+  await prisma.deviceToken.deleteMany();
   await prisma.loanRepayment.deleteMany();
   await prisma.loan.deleteMany();
   await prisma.billPayment.deleteMany();
