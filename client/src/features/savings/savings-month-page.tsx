@@ -4,10 +4,12 @@ import { StepButton } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/ui/feedback';
 import { ReceiptCard, ReceiptLine, ReceiptRule, ReceiptTotal } from '@/components/ui/receipt';
 import { SectionHead } from '@/components/ui/section';
+import { CategoryDonut } from '@/features/reports/category-donut';
 import { cn } from '@/lib/cn';
 import { formatDayShort, formatPeriodLong, formatRupiah } from '@/lib/format';
 import { currentPeriod, shiftPeriod } from '@/lib/today';
 import type { SavingsMonthReport, SavingsWithdrawalRow } from '@/types/api';
+import { CategoryInsights, WithdrawalTrend } from './category-insights';
 import { useSavingsMonthReport } from './hooks';
 
 /**
@@ -15,7 +17,8 @@ import { useSavingsMonthReport } from './hooks';
  *
  * Same receipt card as the date wallet's week, because that format is already proven to
  * read at a glance and a second visual language for the same idea would be worse than
- * either. Below it, the list this whole feature exists for.
+ * either. Below it, the category charts -- what it went to, what ran over its usual level or
+ * was never there before, and the last few months -- and then the list of reasons.
  */
 export function SavingsMonthPage() {
   const [period, setPeriod] = useState(currentPeriod());
@@ -53,8 +56,18 @@ export function SavingsMonthPage() {
       ) : !data ? null : (
         <>
           <MonthReceipt report={data} />
+          {data.withdrawalsByCategory.length > 0 ? (
+            <CategoryDonut
+              title="Tabungan kepake buat apa"
+              emptyTitle="Nggak ada penarikan bulan ini"
+              rows={data.withdrawalsByCategory}
+              total={data.withdrawalsByCategory.reduce((sum, row) => sum + row.amount, 0)}
+              period={period}
+            />
+          ) : null}
+          <CategoryInsights report={data} />
+          <WithdrawalTrend report={data} />
           <Withdrawals report={data} />
-          <ByCategory report={data} />
         </>
       )}
     </>
@@ -143,9 +156,8 @@ function MonthReceipt({ report }: { report: SavingsMonthReport }) {
 /**
  * The list this screen exists for (PRD v2 11.5, goal G2).
  *
- * One row per withdrawal with its note as the headline, before the category breakdown
- * and not a donut. What Falah is looking for when he opens this screen is a sentence, not
- * a percentage -- the aggregate can only ever tell him which bucket, never which decision.
+ * One row per withdrawal with its note as the headline. The charts above say which bucket
+ * grew; only this list says which decision did it.
  */
 function Withdrawals({ report }: { report: SavingsMonthReport }) {
   if (report.withdrawals.length === 0) {
@@ -208,32 +220,5 @@ function WithdrawalRow({ withdrawal }: { withdrawal: SavingsWithdrawalRow }) {
         {formatRupiah(withdrawal.amount)}
       </span>
     </li>
-  );
-}
-
-/** The supporting act, deliberately after the list of reasons. */
-function ByCategory({ report }: { report: SavingsMonthReport }) {
-  if (report.withdrawalsByCategory.length === 0) return null;
-
-  return (
-    <section className="mb-7">
-      <SectionHead title="Per kategori" />
-      <ul className="flex flex-col gap-2.5">
-        {report.withdrawalsByCategory.map((row) => (
-          <li key={row.categoryId ?? 'none'} className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: row.color || 'var(--line-strong)' }}
-            />
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{row.name}</span>
-            <span className="shrink-0 text-[11px] text-ink-3">{row.count}×</span>
-            <span className="tabular shrink-0 text-[13px] font-medium text-ink">
-              {formatRupiah(row.amount)}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

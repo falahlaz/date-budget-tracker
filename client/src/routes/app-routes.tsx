@@ -18,19 +18,23 @@ import { HomePage } from '@/features/reports/home-page';
 import { WeeklyPage } from '@/features/reports/weekly-page';
 import { DepositSheet } from '@/features/savings/deposit-sheet';
 import { SavingsHomePage } from '@/features/savings/savings-home-page';
-import { SavingsMonthPage } from '@/features/savings/savings-month-page';
 import { WithdrawSheet } from '@/features/savings/withdraw-sheet';
 import { WalletProvider, useActiveWalletType } from '@/features/wallets/wallet-context';
 import { LoadingBlock } from '@/components/ui/feedback';
 import { ProtectedRoute } from './protected-route';
 
 /**
- * The monthly dashboard is the only screen that pulls in Recharts, which is most of the
- * bundle. Loading it on demand keeps the first paint of the home screen -- the one opened
+ * The two month screens are the only ones that pull in Recharts, which is most of the
+ * bundle. Loading them on demand keeps the first paint of the home screen -- the one opened
  * many times a day -- small.
  */
 const MonthlyPage = lazy(() =>
   import('@/features/reports/monthly-page').then((module) => ({ default: module.MonthlyPage })),
+);
+const SavingsMonthPage = lazy(() =>
+  import('@/features/savings/savings-month-page').then((module) => ({
+    default: module.SavingsMonthPage,
+  })),
 );
 
 /**
@@ -59,13 +63,9 @@ function ShellRoutes() {
         <Route
           path="/month"
           element={
-            savings ? (
-              <SavingsMonthPage />
-            ) : (
-              <Suspense fallback={<LoadingBlock />}>
-                <MonthlyPage />
-              </Suspense>
-            )
+            <Suspense fallback={<LoadingBlock />}>
+              {savings ? <SavingsMonthPage /> : <MonthlyPage />}
+            </Suspense>
           }
         />
 

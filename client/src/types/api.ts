@@ -452,6 +452,16 @@ export interface SavingsWithdrawalRow {
   note: string | null;
 }
 
+export interface CategoryInsight {
+  categoryId: number | null;
+  amount: number;
+  average: number;
+  /** `amount − average`. */
+  difference: number;
+  /** NEW: absent from every baseline month. OVER: at least 20% above the average. */
+  status: 'NEW' | 'OVER' | 'NORMAL';
+}
+
 export interface SavingsMonthReport {
   period: string;
   openingBalance: number;
@@ -472,6 +482,10 @@ export interface SavingsMonthReport {
   vsPlan: number | null;
   withdrawals: SavingsWithdrawalRow[];
   withdrawalsByCategory: CategoryBreakdown[];
+  /** Biggest jump first; empty when `baselineMonths` is 0. */
+  categoryInsights: CategoryInsight[];
+  baselineMonths: number;
+  withdrawalTrend: { period: string; amount: number }[];
   outstandingAdvanceAtClose: number;
 }
 

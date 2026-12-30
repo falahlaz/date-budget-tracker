@@ -494,6 +494,36 @@ describe('Savings API (PRD v2 10.3)', () => {
         ]);
       });
 
+      it('flags what ran over its average and what was never there before', async () => {
+        const august = await report('2026-08').expect(200);
+        const [keluarga, impulsif] = august.body.withdrawalsByCategory;
+
+        // Keluarga averaged 200.000 over May-July (June's 600.000 / 3).
+        expect(august.body.baselineMonths).toBe(3);
+        expect(august.body.categoryInsights).toEqual([
+          {
+            categoryId: keluarga.categoryId,
+            amount: 700_000,
+            average: 200_000,
+            difference: 500_000,
+            status: 'OVER',
+          },
+          {
+            categoryId: impulsif.categoryId,
+            amount: 500_000,
+            average: 0,
+            difference: 500_000,
+            status: 'NEW',
+          },
+        ]);
+        expect(august.body.withdrawalTrend).toEqual([
+          { period: '2026-05', amount: 0 },
+          { period: '2026-06', amount: 600_000 },
+          { period: '2026-07', amount: 0 },
+          { period: '2026-08', amount: 1_200_000 },
+        ]);
+      });
+
       /**
        * July's deposit is the second largest of the five months and its real contribution
        * the smallest, because 600.000 of it only put back what June took out. `vsPlan` has

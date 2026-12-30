@@ -3,7 +3,22 @@ import { TransactionKind } from '@prisma/client';
 import { fromDateOnly, toDateOnly } from '@/common/utils/date-only';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CategoryBreakdown, aggregateByCategory } from '@/modules/reports/engine/aggregate';
-import { firstDayOfPeriod, lastDayOfPeriod, periodOf } from '@/modules/reports/engine/calendar';
+import {
+  firstDayOfPeriod,
+  lastDayOfPeriod,
+  periodOf,
+  previousPeriod,
+} from '@/modules/reports/engine/calendar';
+import {
+  BASELINE_MONTHS,
+  CategoryInsight,
+  InsightWithdrawal,
+  MonthTotal,
+  TREND_MONTHS,
+  compareCategories,
+  monthTotals,
+  periodsEndingAt,
+} from './engine/category-insight';
 import { SavingsMonthRow, monthlyRows } from './engine/compute-savings';
 import { balancesFor, outstandingAdvanceAsOf } from './engine/month-report';
 import { SavingsComputationService } from './savings-computation.service';
@@ -49,6 +64,12 @@ export interface SavingsMonthReportResponse {
   /** WITHDRAW rows only, oldest first. The headline of the screen, not the breakdown. */
   withdrawals: SavingsWithdrawalRow[];
   withdrawalsByCategory: CategoryBreakdown[];
+  /** This month's categories against their own recent average, biggest jump first. */
+  categoryInsights: CategoryInsight[];
+  /** Months behind that average: 0 to 3, fewer while the wallet is young. */
+  baselineMonths: number;
+  /** WITHDRAW totals for up to six months ending at this one, oldest first. */
+  withdrawalTrend: MonthTotal[];
   outstandingAdvanceAtClose: number;
 }
 
@@ -67,12 +88,13 @@ export class SavingsReportService {
   ) {}
 
   async monthReport(walletId: number, period: string): Promise<SavingsMonthReportResponse> {
-    const [goal, txns, allocations, advances, withdrawals] = await Promise.all([
+    const [goal, txns, allocations, advances, withdrawals, history] = await Promise.all([
       this.computation.findCurrentGoal(walletId),
       this.computation.loadTxns(walletId),
       this.computation.loadAllocations(walletId),
       this.computation.loadAdvances(walletId),
       this.loadWithdrawals(walletId, period),
+      this.loadWithdrawalHistory(walletId, period),
     ]);
 
     const rows = monthlyRows(txns, allocations);
@@ -82,6 +104,12 @@ export class SavingsReportService {
     const inPeriod = txns.filter((txn) => periodOf(txn.occurredOn) === period);
     const totalOf = (kind: string): number =>
       inPeriod.filter((txn) => txn.kind === kind).reduce((total, txn) => total + txn.amount, 0);
+
+    const firstPeriod = txns.reduce<string | null>((first, txn) => {
+      const candidate = periodOf(txn.occurredOn);
+      return first === null || candidate < first ? candidate : first;
+    }, null);
+    const baseline = periodsEndingAt(previousPeriod(period), BASELINE_MONTHS, firstPeriod);
 
     return {
       period,
@@ -104,6 +132,9 @@ export class SavingsReportService {
       vsPlan: goal ? row.freshContribution - goal.planPerMonth : null,
       withdrawals,
       withdrawalsByCategory: this.byCategory(withdrawals),
+      categoryInsights: compareCategories(history, period, baseline),
+      baselineMonths: baseline.length,
+      withdrawalTrend: monthTotals(history, periodsEndingAt(period, TREND_MONTHS, firstPeriod)),
       outstandingAdvanceAtClose: outstandingAdvanceAsOf(
         advances,
         allocations,
@@ -146,6 +177,34 @@ export class SavingsReportService {
       returnedAmount: row.returnedAmount,
       settled: row.settledAt !== null,
       note: row.note,
+    }));
+  }
+
+  /** WITHDRAW rows for the whole trend window; the baseline months sit inside it. */
+  private async loadWithdrawalHistory(
+    walletId: number,
+    period: string,
+  ): Promise<InsightWithdrawal[]> {
+    let from = period;
+    for (let step = 1; step < TREND_MONTHS; step += 1) from = previousPeriod(from);
+
+    const rows = await this.prisma.transaction.findMany({
+      where: {
+        walletId,
+        kind: TransactionKind.WITHDRAW,
+        deletedAt: null,
+        occurredOn: {
+          gte: toDateOnly(firstDayOfPeriod(from)),
+          lte: toDateOnly(lastDayOfPeriod(period)),
+        },
+      },
+      select: { occurredOn: true, amount: true, categoryId: true },
+    });
+
+    return rows.map((row) => ({
+      period: periodOf(fromDateOnly(row.occurredOn)),
+      amount: row.amount,
+      categoryId: row.categoryId,
     }));
   }
 

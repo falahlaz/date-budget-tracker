@@ -272,6 +272,11 @@ through — and its `outstandingAdvanceAtClose` is computed as at that month's e
 than from today's `returned_amount`, so a repayment made in October does not reach back and
 rewrite August.
 
+It also says which categories stand out. There is no per-category budget in a savings wallet,
+so each category is measured against its own average over the three months before
+(`engine/category-insight.ts`): `OVER` at 20% or more above it, `NEW` when none of those
+months had it. Months from before the wallet's first transaction are left out of the average.
+
 Unlike the date budget, a savings balance may not go negative — a budget is a plan, a
 balance is a fact about an account.
 
